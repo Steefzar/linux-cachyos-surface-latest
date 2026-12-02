@@ -484,3 +484,47 @@ date=2026-11-26
 # When the next major (7.4) falls back to rebased.patch, which still carries
 # the arch-7.2.11-1 registry with the single sl3 group, this patch will not
 # apply there either; regenerate it then against that tree.
+
+# 2026-12-02 -- leave out linux-surface commits that mainline already has
+# (_upstreamed in the PKGBUILD). No change to rebased.patch or surface-rtc.
+#
+# Both -latest builds (EEVDF and BORE) failed in prepare() on 2026-12-01 and
+# 12-02. CachyOS had cut 7.3.7, and linux-surface's newest tag was still
+# arch-7.3.6-1 with no 7.3.7 work started. Its 0005-ipts.patch opens with
+# "mei: me: Add Icelake device ID for iTouch" (0x34E4), which mainline took
+# in its own form as 73383d06da9a and stable shipped in 7.3.7:
+#
+#   hw-me-regs.h  the same #define -> "Reversed (or previously applied)"
+#   pci-me.c      the same entry, but MEI_ME_PCH12_SPS_ITOUCH_CFG where
+#                 linux-surface uses MEI_ME_PCH12_CFG -> hunk FAILED
+#
+# prepare() now checks, before any Surface patch, whether the tree already has
+# PCI_DEVICE_ID_INTEL_MEI_ICP_LP_3. If so, that one commit (lines 1-39 of
+# 0005-ipts.patch) is left out and the build log says so; every other commit,
+# and every other patch file, is linux-surface's file byte for byte. Mainline's
+# entry is kept, as Intel acked it; it is what linux-surface will have once
+# they rebase. The IPTS driver binds through the MEI client bus, not by this
+# config, and nothing else in the series names ICP_LP_3. Only Surface Pro 7
+# and Laptop 3 13" Intel have the device; monketop (Laptop 4 AMD) does not.
+# When linux-surface drops the commit itself, the log says the entry can go.
+#
+# Checked before pushing, against the builder's own cachyos-7.3.7-2 tarball
+# (same sha256), by sourcing the PKGBUILD and running prepare() up to the
+# CPU-opt step, linux-surface at arch-7.3.6-1:
+#   - EEVDF and BORE: every official patch applies, 0 failures, 0 rejects.
+#     The one fuzzed hunk (0015-hid-surface.patch, drivers/hid/Makefile, fuzz
+#     1, offset 6) is the same line the 7.3.5 and 7.3.6 builds logged; it
+#     lands right after surface-hid/, where it belongs. surface-rtc passes its
+#     -F0 gate in both.
+#   - The ID is defined once and listed once in pci-me.c, with mainline's cfg.
+#   - With the mainline lines removed from the tree (an older kernel), the
+#     whole series applies as before and linux-surface's entry is used.
+#   - The filter, with an empty skip list, returns all 15 patch files byte for
+#     byte (a first draft used awk's NR == FNR idiom, which with an empty list
+#     emptied every file; prepare() now also applies linux-surface's own file
+#     unless a commit was really left out of it).
+#   - All 14 objects 0005-ipts.patch and mei touch (drivers/hid/ipts/*,
+#     drivers/iommu/intel/iommu.o, drivers/misc/mei/pci-me.o, hw-me.o) compile
+#     with clang 23.1.5, LLVM=1, the merged config: 0 errors, 0 warnings.
+#   Not covered until the next build and boot: the full build and the
+#   dashboard's boot prompt.

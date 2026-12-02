@@ -311,6 +311,57 @@ export KBUILD_BUILD_TIMESTAMP="$(date -Ru${SOURCE_DATE_EPOCH:+d @$SOURCE_DATE_EP
 
 _die() { error "$@" ; exit 1; }
 
+# linux-surface commits that mainline has since taken in its own form. CachyOS
+# gets those from the stable series before linux-surface rebases, and then the
+# official series stops applying: patch sees the change as already applied, or
+# the hunk fails. One entry per commit:
+#   <commit subject>|<file in the tree>|<text in that file once mainline has it>
+# The commit is left out only when that text is already in the tree before any
+# Surface patch, so an older kernel still gets linux-surface's version. Once
+# linux-surface drops the commit itself the entry does nothing (the build log
+# says so) and can be removed. See STATUS, 2026-12-02.
+_upstreamed=(
+    # mainline 73383d06da9a, in 7.3.7: the same device ID (0x34E4), but with
+    # MEI_ME_PCH12_SPS_ITOUCH_CFG where linux-surface uses MEI_ME_PCH12_CFG.
+    "mei: me: Add Icelake device ID for iTouch|drivers/misc/mei/hw-me-regs.h|PCI_DEVICE_ID_INTEL_MEI_ICP_LP_3"
+)
+
+# Copy a linux-surface series (git format-patch output, one or more commits)
+# to <out>, leaving out every commit whose subject is in <skip-list>. Each
+# commit left out is appended to <dropped>.
+_drop_commits() {  # <series> <out> <skip-list> <dropped>
+    awk -v name="${1##*/}" -v out="$2" -v skipfile="$3" -v dropped="$4" '
+        # Read in BEGIN, not with NR == FNR: with an empty skip list that idiom
+        # would take the whole series for the list.
+        BEGIN {
+            while ((getline line < skipfile) > 0) if (line != "") skip[line] = 1
+            close(skipfile)
+        }
+        function flush() {
+            if (subj in skip) {
+                print subj >> dropped
+                printf ":: upstreamed: leaving \"%s\" out of %s, the kernel already has it\n", subj, name
+            } else {
+                printf "%s", msg > out
+            }
+            msg = ""; subj = ""; hdr = 0; insubj = 0
+        }
+        /^From [0-9a-f]+ Mon Sep 17 00:00:00 2001$/ { flush(); hdr = 1 }
+        {
+            msg = msg $0 "\n"
+            if (insubj && /^[ \t]/) { subj = subj $0; next }
+            insubj = 0
+            if (hdr && $0 == "") hdr = 0
+            if (hdr && subj == "" && /^Subject: /) {
+                subj = substr($0, 10)
+                sub(/^\[PATCH[^]]*\] */, "", subj)
+                insubj = 1
+            }
+        }
+        END { flush() }
+    ' "$1"
+}
+
 prepare() {
     cd "$_srcname"
 
@@ -339,11 +390,38 @@ prepare() {
 
     if [ -d "$_ls_dir/patches/${_major}" ]; then
         echo ":: linux-surface ${_newest_ref} has official ${_major} patches -- using them directly (no hand-rebase needed)."
-        local p
+        # Decide what mainline already has before any Surface patch touches
+        # the tree (see _upstreamed).
+        local _series="$srcdir/surface-series" _entry _subj _file _mark
+        rm -rf "$_series"
+        mkdir -p "$_series"
+        : > "$_series/skip"
+        : > "$_series/dropped"
+        for _entry in "${_upstreamed[@]}"; do
+            IFS='|' read -r _subj _file _mark <<< "$_entry"
+            if grep -qF -- "$_mark" "$_file"; then
+                printf '%s\n' "$_subj" >> "$_series/skip"
+            fi
+        done
+        local p _n
         for p in "$_ls_dir/patches/${_major}"/*.patch; do
             echo "Applying official surface patch ${p##*/}..."
-            patch -Np1 < "$p"
+            _n=$(wc -l < "$_series/dropped")
+            _drop_commits "$p" "$_series/${p##*/}" "$_series/skip" "$_series/dropped"
+            # linux-surface's file itself unless a commit was really left out
+            # of it, so the filter can never change a series it had no reason to.
+            if (( $(wc -l < "$_series/dropped") > _n )); then
+                if [ -s "$_series/${p##*/}" ]; then
+                    patch -Np1 < "$_series/${p##*/}"
+                fi
+            else
+                patch -Np1 < "$p"
+            fi
         done
+        while IFS= read -r _subj; do
+            grep -qxF -- "$_subj" "$_series/dropped" ||
+                echo ":: upstreamed: \"$_subj\" is no longer in linux-surface ${_newest_ref}'s series; its _upstreamed entry can go"
+        done < "$_series/skip"
         echo "Setting config from linux-surface's own ${_major} fragment..."
         ./scripts/kconfig/merge_config.sh -m ../config "$_ls_dir/configs/surface-${_major}.config"
     else
