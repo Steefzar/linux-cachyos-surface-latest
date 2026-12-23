@@ -2,7 +2,7 @@
 # Format: rebased_from=<linux-surface tag the patches were taken from>
 #         validated_against=<cachyos kernel version this patch set was confirmed to build+boot on>
 #         date=<when this snapshot was last confirmed>
-rebased_from=arch-7.2.11-1
+rebased_from=linux-surface PR #2481 @ 76af8685caf3 (7.4, not merged; from arch-7.3.10-1)
 validated_against=cachyos-7.3.10-1
 date=2026-12-20
 
@@ -528,3 +528,73 @@ date=2026-12-20
 #     with clang 23.1.5, LLVM=1, the merged config: 0 errors, 0 warnings.
 #   Not covered until the next build and boot: the full build and the
 #   dashboard's boot prompt.
+
+# 2026-12-23 -- REBASED FOR 7.4 (cachyos-7.4.0-2), from linux-surface's open
+# pull request #2481, and surface-rtc-ec-clock.patch regenerated.
+#
+# CachyOS cut 7.4.0-1 on 2026-12-21. linux-surface has no patches/7.4 on master
+# or in a tag yet (newest arch-7.3.10-1), so prepare() fell back to
+# rebased.patch, which still was their 7.2 set, and the 2026-12-22 run aborted
+# for both -latest packages: rejects in iommu.c, ov5693.c, mei (hw-me-regs.h,
+# pci-me.c), int3472/tps68470.c, hibernate.c and btusb.c (upstream renamed it
+# to btusb_main.c), and fuzz in ipu-bridge.c and int3472/discrete.c. (The
+# 2026-12-23 run failed for another reason: no DNS on the builder at 09:08.)
+#
+# rebased.patch is now PR #2481's patches/7.4 (head 76af8685caf3, "patches/v7.4:
+# Initialize patches and config from v7.3.10") applied to cachyos-7.4.0-2 and
+# flattened with git diff -U3; surface.config is its configs/surface-7.4.config
+# (one line more than ours: CONFIG_SURFACE_GPU_POWER=m). The PR is NOT MERGED
+# and its author is not a linux-surface maintainer (three earlier rebases of
+# theirs were merged; they report running this one on a Surface Go 3), so it
+# was reviewed against the official arch-7.3.10-1 set, not taken on trust:
+#   - 10 of the 15 patch files add and remove exactly the same lines as the
+#     official ones. The other five differ only where 7.4 moved:
+#   - 0003 btusb_main.c: BTUSB_LOWER_LESCAN_INTERVAL BIT(29) -> BIT(31). 7.4
+#     has BTUSB_QUALCOMM at BIT(30), and CachyOS adds BTUSB_BROKEN_HCI_TU_SIZE
+#     at BIT(29), which vanilla 7.4 lacks. 31 is free in both.
+#   - 0005 iommu.c: one blank line.
+#   - 0013 cameras: drops what 7.4 has. Each was checked in the unpatched tree:
+#     OVTI5693 in ov5693.c; OVTI5693, OVTID858 (2 link frequencies) and both
+#     Surface Pro 9 rotation quirks in ipu-bridge.c; the ov7251 "vdda" map and
+#     GPIO type 0x08 (INT3472_GPIO_TYPE_POWER1) in int3472/discrete.c. Upstream
+#     names that supply "dvdd", so ov13858.c asks for "dvdd" instead of "pwr1".
+#     The Surface Pro 8 (INT33BE) quirk is not upstream and is kept.
+# Applied straight from the PR, two hunks need fuzz on CachyOS's tree
+# (btusb_main.c 2, because of that BIT(29) line; drivers/hid/Makefile 1). Both
+# landed in the right place, and the flattened patch needs none.
+#
+# What 7.4 builds gain over the old rebased.patch is what the official 7.3 set
+# gained since 7.2, so nothing new next to the 7.3 builds: battery and charger
+# DPTF data, the Surface GPU power driver, KIP thermal sensors and fans, the
+# mwifiex card-work fix, the IPTS double list_del fix, the MSHW0040 button
+# defer. The MEI iTouch ID (0x34E4) is mainline's now.
+#
+# surface-rtc-ec-clock.patch: THE PUBLISHED 7.3.10-3 BUILDS LACK IT (the build
+# facts say "skipped surface-rtc-ec-clock.patch", linux-surface arch-7.3.9-3).
+# Their set has split the Surface Laptop 3/4 group again: MSHW0250 (Laptop 4
+# Intel) moved out of ssam_node_group_sl3_dptf into a new ssam_node_group_sl4,
+# which changed the hunk's context. ssam_node_rtc is now in all three groups
+# (sl3, sl3_dptf, sl4), so every Surface Laptop 3 and 4 keeps the fix. The
+# rtc-surface.c section is unchanged.
+#
+# Checked before pushing, on fresh cachyos-7.4.0-2 extracts, by sourcing the
+# PKGBUILD retargeted as the builder does and running prepare() up to the
+# CPU-opt step, linux-surface at arch-7.3.10-1:
+#   - EEVDF and BORE: rebased.patch 101 files, 0 failures, 0 rejects, 0 fuzz,
+#     0 offsets; clean under -F0. surface-rtc passes its -F0 gate and applies
+#     in both. BORE's own patch shares no file with either.
+#   - The result is byte-identical to the PR's series applied in order.
+#   - No duplicate #define that the unpatched tree does not also have; no
+#     duplicate BTUSB_* BIT(), MT_QUIRK_* BIT() or MT_CLS_* value.
+#   - After merge_config + olddefconfig all 42 symbols in surface.config hold.
+#   - NEW MINOR, so all 60 .c files the two patches touch were compiled against
+#     the patched 7.4.0-2 tree with the merged config, clang 23.1.7, LLVM=1, in
+#     one make run: 0 errors, 0 warnings.
+#   Not covered: linking, modpost, LTO and the full -O3 build.
+#
+# When linux-surface tags a 7.4 set, prepare() uses it by itself and this file
+# is out of play again. If they change the PR before merging, nothing here
+# needs to follow.
+#
+# NOT proven: no full kernel was built or booted. validated_against stays at
+# cachyos-7.3.10-1 until the dashboard's boot confirmation moves it.

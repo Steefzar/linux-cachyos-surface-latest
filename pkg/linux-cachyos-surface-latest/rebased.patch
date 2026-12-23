@@ -1,8 +1,126 @@
+diff --git a/Documentation/ABI/testing/sysfs-class-power-surface b/Documentation/ABI/testing/sysfs-class-power-surface
+index 79cde4dcf..f76beefc5 100644
+--- a/Documentation/ABI/testing/sysfs-class-power-surface
++++ b/Documentation/ABI/testing/sysfs-class-power-surface
+@@ -13,3 +13,113 @@ Description:
+ 
+ 		Valid values: In micro-Wh or micro-Ah, depending on the power unit
+ 		of the battery
++
++What:		/sys/class/power_supply/<supply_name>/dptf/max_platform_power_mw
++Date:		December 2026
++KernelVersion:	7.5
++Contact:	Lars Schellhas van Kisfeld <lars.schellhas-van-kisfeld@schellhasconsulting.de>
++Description:
++		Maximum peak power the battery can deliver, in mW (DPTF PMAX).
++
++		The embedded controller provides this value for platform power
++		management (DPTF) and updates it when the power source changes
++		and on resume from suspend.
++		The attribute is only present on devices whose embedded
++		controller is known to provide the data.
++
++		Access: Read
++
++What:		/sys/class/power_supply/<supply_name>/dptf/max_steady_state_power_mw
++Date:		December 2026
++KernelVersion:	7.5
++Contact:	Lars Schellhas van Kisfeld <lars.schellhas-van-kisfeld@schellhasconsulting.de>
++Description:
++		Maximum sustained power the battery can deliver, in mW (DPTF PBSS).
++
++		The embedded controller provides this value for platform power
++		management (DPTF) and updates it when the power source changes
++		and on resume from suspend.
++		The attribute is only present on devices whose embedded
++		controller is known to provide the data.
++
++		Access: Read
++
++What:		/sys/class/power_supply/<supply_name>/dptf/high_freq_impedance_mohm
++Date:		December 2026
++KernelVersion:	7.5
++Contact:	Lars Schellhas van Kisfeld <lars.schellhas-van-kisfeld@schellhasconsulting.de>
++Description:
++		High-frequency impedance of the battery, in mOhm (DPTF RBHF).
++
++		The embedded controller provides this value for platform power
++		management (DPTF) and updates it when the power source changes
++		and on resume from suspend.
++		The attribute is only present on devices whose embedded
++		controller is known to provide the data.
++
++		Access: Read
++
++What:		/sys/class/power_supply/<supply_name>/dptf/no_load_voltage_mv
++Date:		December 2026
++KernelVersion:	7.5
++Contact:	Lars Schellhas van Kisfeld <lars.schellhas-van-kisfeld@schellhasconsulting.de>
++Description:
++		No-load voltage of the battery, in mV (DPTF VBNL).
++
++		The embedded controller provides this value for platform power
++		management (DPTF) and updates it when the power source changes
++		and on resume from suspend.
++		The attribute is only present on devices whose embedded
++		controller is known to provide the data.
++
++		Access: Read
++
++What:		/sys/class/power_supply/<supply_name>/dptf/available_input_power_mw
++Date:		December 2026
++KernelVersion:	7.5
++Contact:	Lars Schellhas van Kisfeld <lars.schellhas-van-kisfeld@schellhasconsulting.de>
++Description:
++		Power available from the connected power sources, in mW, as
++		reported by the embedded controller with this battery's data.
++		On a device with two batteries each one has its own value; on
++		the Surface Book 3 the two values differ.
++
++		The embedded controller provides this value for platform power
++		management (DPTF) and updates it when the power source changes
++		and on resume from suspend.
++		The attribute is only present on devices whose embedded
++		controller is known to provide the data.
++
++		Access: Read
++
++What:		/sys/class/power_supply/<supply_name>/dptf/rest_of_platform_power_mw
++Date:		December 2026
++KernelVersion:	7.5
++Contact:	Lars Schellhas van Kisfeld <lars.schellhas-van-kisfeld@schellhasconsulting.de>
++Description:
++		Power of the rest of the platform, in mW (DPTF PROP), as reported
++		by the embedded controller with this battery's data. On a device
++		with two batteries each one has its own value; on the Surface
++		Book 3 the two values differ.
++
++		The embedded controller provides this value for platform power
++		management (DPTF) and updates it when the power source changes
++		and on resume from suspend.
++		The attribute is only present on devices whose embedded
++		controller is known to provide the data.
++
++		Access: Read
++
++What:		/sys/class/power_supply/<supply_name>/dptf/adapter_rating_mw
++Date:		December 2026
++KernelVersion:	7.5
++Contact:	Lars Schellhas van Kisfeld <lars.schellhas-van-kisfeld@schellhasconsulting.de>
++Description:
++		Power rating of the connected adapter, in mW (DPTF ARTG), as
++		reported by the embedded controller. It reads 0 while no adapter
++		is connected (seen on the Surface Book 3). Reading it fails with
++		ENODATA if the embedded controller has no value to give. The
++		attribute is only present on devices whose embedded controller
++		is known to provide the value.
++
++		Access: Read
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
-index fe1c2ba7a..4a477aa09 100644
+index 514e9bd0f..d4cee55c0 100644
 --- a/Documentation/admin-guide/kernel-parameters.txt
 +++ b/Documentation/admin-guide/kernel-parameters.txt
-@@ -3593,6 +3593,11 @@ Kernel parameters
+@@ -3610,6 +3610,11 @@ Kernel parameters
  			to extract confidential information from the kernel
  			are also disabled.
  
@@ -42,7 +160,7 @@ index ceba24f65..07384e771 100644
  
  #include <xen/xen.h>
  
-@@ -1176,6 +1177,24 @@ static void __init mp_config_acpi_legacy
+@@ -1176,6 +1177,24 @@ static void __init mp_config_acpi_legacy_irqs(void)
  	}
  }
  
@@ -67,7 +185,7 @@ index ceba24f65..07384e771 100644
  /*
   * Parse IOAPIC related entries in MADT
   * returns 0 on success, < 0 on error
-@@ -1232,6 +1251,11 @@ static int __init acpi_parse_madt_ioapic
+@@ -1232,6 +1251,11 @@ static int __init acpi_parse_madt_ioapic_entries(void)
  		acpi_sci_ioapic_setup(acpi_gbl_FADT.sci_interrupt, 0, 0,
  				      acpi_gbl_FADT.sci_interrupt);
  
@@ -80,10 +198,10 @@ index ceba24f65..07384e771 100644
  	mp_config_acpi_legacy_irqs();
  
 diff --git a/drivers/acpi/scan.c b/drivers/acpi/scan.c
-index 80e2c7e08..585d05f28 100644
+index e00d00a2f..cd511663d 100644
 --- a/drivers/acpi/scan.c
 +++ b/drivers/acpi/scan.c
-@@ -2247,6 +2247,9 @@ static const char * const acpi_system_de
+@@ -2318,6 +2318,9 @@ static const char * const acpi_system_dev_ids[] = {
  
  static void acpi_default_enumeration(struct acpi_device *device)
  {
@@ -93,27 +211,28 @@ index 80e2c7e08..585d05f28 100644
  	/*
  	 * Do not enumerate devices with enumeration_by_parent flag set as
  	 * they will be enumerated by their respective parents.
-diff --git a/drivers/bluetooth/btusb.c b/drivers/bluetooth/btusb.c
-index 2154ad8ce..e5e6120f1 100644
---- a/drivers/bluetooth/btusb.c
-+++ b/drivers/bluetooth/btusb.c
-@@ -69,6 +69,7 @@ static struct usb_driver btusb_driver;
- #define BTUSB_ACTIONS_SEMI		BIT(27)
+diff --git a/drivers/bluetooth/btusb_main.c b/drivers/bluetooth/btusb_main.c
+index 8d1ff0bed..d9371157f 100644
+--- a/drivers/bluetooth/btusb_main.c
++++ b/drivers/bluetooth/btusb_main.c
+@@ -72,6 +72,7 @@ static struct usb_driver btusb_driver;
  #define BTUSB_BARROT			BIT(28)
- #define BTUSB_BROKEN_EXT_SCAN		BIT(29)
-+#define BTUSB_LOWER_LESCAN_INTERVAL	BIT(30)
+ #define BTUSB_BROKEN_HCI_TU_SIZE	BIT(29)
+ #define BTUSB_QUALCOMM			BIT(30)
++#define BTUSB_LOWER_LESCAN_INTERVAL	BIT(31)
  
  static const struct usb_device_id btusb_table[] = {
  	/*
-@@ -485,6 +486,7 @@ static const struct usb_device_id quirks
+@@ -496,6 +497,8 @@ static const struct usb_device_id quirks_table[] = {
  	{ USB_DEVICE(0x1286, 0x2044), .driver_info = BTUSB_MARVELL },
  	{ USB_DEVICE(0x1286, 0x2046), .driver_info = BTUSB_MARVELL },
  	{ USB_DEVICE(0x1286, 0x204e), .driver_info = BTUSB_MARVELL },
 +	{ USB_DEVICE(0x1286, 0x204c), .driver_info = BTUSB_LOWER_LESCAN_INTERVAL },
++
  
  	/*
  	 * NXP IW610 BT interfaces (Marvell-lineage silicon, same quirk as
-@@ -4384,6 +4386,19 @@ static int btusb_probe(struct usb_interf
+@@ -4621,6 +4624,19 @@ static int btusb_probe(struct usb_interface *intf,
  	if (id->driver_info & BTUSB_MARVELL)
  		hdev->set_bdaddr = btusb_set_bdaddr_marvell;
  
@@ -134,10 +253,10 @@ index 2154ad8ce..e5e6120f1 100644
  	    (id->driver_info & BTUSB_MEDIATEK)) {
  		hdev->setup = btusb_mtk_setup;
 diff --git a/drivers/hid/Kconfig b/drivers/hid/Kconfig
-index 84e08cd89..69be1b995 100644
+index 5c65d489a..df945e78d 100644
 --- a/drivers/hid/Kconfig
 +++ b/drivers/hid/Kconfig
-@@ -1219,6 +1219,14 @@ config HID_SUNPLUS
+@@ -1225,6 +1225,14 @@ config HID_SUNPLUS
  	help
  	Support for Sunplus wireless desktop.
  
@@ -152,7 +271,7 @@ index 84e08cd89..69be1b995 100644
  config HID_RMI
  	tristate "Synaptics RMI4 device support"
  	select RMI4_CORE
-@@ -1536,6 +1544,10 @@ source "drivers/hid/surface-hid/Kconfig"
+@@ -1554,6 +1562,10 @@ source "drivers/hid/surface-hid/Kconfig"
  
  source "drivers/hid/intel-thc-hid/Kconfig"
  
@@ -164,10 +283,10 @@ index 84e08cd89..69be1b995 100644
  
  # USB support may be used with HID disabled
 diff --git a/drivers/hid/Makefile b/drivers/hid/Makefile
-index b28beb47c..26c652384 100644
+index 7bc5583c6..e455d97ec 100644
 --- a/drivers/hid/Makefile
 +++ b/drivers/hid/Makefile
-@@ -188,5 +188,9 @@ obj-$(CONFIG_SPI_HID_APPLE_CORE)	+= spi-
+@@ -189,5 +189,9 @@ obj-$(CONFIG_SPI_HID_APPLE_CORE)	+= spi-hid/
  obj-$(CONFIG_HID_DOCKCHANNEL)   += dockchannel-hid/
  
  obj-$(CONFIG_SURFACE_HID_CORE)  += surface-hid/
@@ -178,7 +297,7 @@ index b28beb47c..26c652384 100644
 +obj-$(CONFIG_HID_IPTS)          += ipts/
 +obj-$(CONFIG_HID_ITHC)          += ithc/
 diff --git a/drivers/hid/hid-multitouch.c b/drivers/hid/hid-multitouch.c
-index 4e19a0c4d..967fe20b6 100644
+index f63d6f655..d2205816c 100644
 --- a/drivers/hid/hid-multitouch.c
 +++ b/drivers/hid/hid-multitouch.c
 @@ -36,7 +36,10 @@
@@ -192,7 +311,7 @@ index 4e19a0c4d..967fe20b6 100644
  #include <linux/input/mt.h>
  #include <linux/jiffies.h>
  #include <linux/string.h>
-@@ -49,6 +52,7 @@ MODULE_DESCRIPTION("HID multitouch panel
+@@ -49,6 +52,7 @@ MODULE_DESCRIPTION("HID multitouch panels");
  MODULE_LICENSE("GPL");
  
  #include "hid-ids.h"
@@ -230,7 +349,7 @@ index 4e19a0c4d..967fe20b6 100644
  };
  
  static void mt_post_parse_default_settings(struct mt_device *td,
-@@ -237,6 +250,8 @@ static void mt_post_parse(struct mt_devi
+@@ -237,6 +250,8 @@ static void mt_post_parse(struct mt_device *td, struct mt_application *app);
  #define MT_CLS_YOGABOOK9I			0x0115
  #define MT_CLS_EGALAX_P80H84			0x0116
  #define MT_CLS_ASUS_ROG_Z13_FOLIO		0x0117
@@ -239,7 +358,7 @@ index 4e19a0c4d..967fe20b6 100644
  #define MT_CLS_SIS				0x0457
  
  #define MT_DEFAULT_MAXCONTACT	10
-@@ -469,6 +484,21 @@ static const struct mt_class mt_classes[
+@@ -469,6 +484,21 @@ static const struct mt_class mt_classes[] = {
  			MT_QUIRK_IGNORE_DUPLICATES |
  			MT_QUIRK_CONTACT_CNT_ACCURATE,
  	},
@@ -261,7 +380,7 @@ index 4e19a0c4d..967fe20b6 100644
  	{ }
  };
  
-@@ -1516,6 +1546,9 @@ static int mt_input_mapping(struct hid_d
+@@ -1515,6 +1545,9 @@ static int mt_input_mapping(struct hid_device *hdev, struct hid_input *hi,
  	    field->application != HID_CP_CONSUMER_CONTROL &&
  	    field->application != HID_GD_WIRELESS_RADIO_CTLS &&
  	    field->application != HID_GD_SYSTEM_MULTIAXIS &&
@@ -271,7 +390,7 @@ index 4e19a0c4d..967fe20b6 100644
  	    !(field->application == HID_VD_ASUS_CUSTOM_MEDIA_KEYS &&
  	      application->quirks & MT_QUIRK_ASUS_CUSTOM_UP))
  		return -1;
-@@ -1543,6 +1576,21 @@ static int mt_input_mapping(struct hid_d
+@@ -1542,6 +1575,21 @@ static int mt_input_mapping(struct hid_device *hdev, struct hid_input *hi,
  		return 1;
  	}
  
@@ -293,7 +412,7 @@ index 4e19a0c4d..967fe20b6 100644
  	if (rdata->is_mt_collection)
  		return mt_touch_input_mapping(hdev, hi, field, usage, bit, max,
  					      application);
-@@ -1569,6 +1617,7 @@ static int mt_input_mapped(struct hid_de
+@@ -1568,6 +1616,7 @@ static int mt_input_mapped(struct hid_device *hdev, struct hid_input *hi,
  {
  	struct mt_device *td = hid_get_drvdata(hdev);
  	struct mt_report_data *rdata;
@@ -301,7 +420,7 @@ index 4e19a0c4d..967fe20b6 100644
  
  	rdata = mt_find_report_data(td, field->report);
  	if (rdata && rdata->is_mt_collection) {
-@@ -1576,6 +1625,19 @@ static int mt_input_mapped(struct hid_de
+@@ -1575,6 +1624,19 @@ static int mt_input_mapped(struct hid_device *hdev, struct hid_input *hi,
  		return -1;
  	}
  
@@ -321,7 +440,7 @@ index 4e19a0c4d..967fe20b6 100644
  	/* let hid-core decide for the others */
  	return 0;
  }
-@@ -1585,11 +1647,21 @@ static int mt_event(struct hid_device *h
+@@ -1584,11 +1646,21 @@ static int mt_event(struct hid_device *hid, struct hid_field *field,
  {
  	struct mt_device *td = hid_get_drvdata(hid);
  	struct mt_report_data *rdata;
@@ -343,7 +462,7 @@ index 4e19a0c4d..967fe20b6 100644
  	return 0;
  }
  
-@@ -1946,6 +2018,42 @@ static void mt_post_parse(struct mt_devi
+@@ -1945,6 +2017,42 @@ static void mt_post_parse(struct mt_device *td, struct mt_application *app)
  		app->quirks &= ~MT_QUIRK_CONTACT_CNT_ACCURATE;
  }
  
@@ -386,7 +505,7 @@ index 4e19a0c4d..967fe20b6 100644
  static int mt_input_configured(struct hid_device *hdev, struct hid_input *hi)
  {
  	struct mt_device *td = hid_get_drvdata(hdev);
-@@ -2004,6 +2112,13 @@ static int mt_input_configured(struct hi
+@@ -2003,6 +2111,13 @@ static int mt_input_configured(struct hid_device *hdev, struct hid_input *hi)
  		/* force BTN_STYLUS to allow tablet matching in udev */
  		__set_bit(BTN_STYLUS, hi->input->keybit);
  		break;
@@ -400,7 +519,7 @@ index 4e19a0c4d..967fe20b6 100644
  	default:
  		suffix = "UNKNOWN";
  		break;
-@@ -2114,6 +2229,46 @@ static void mt_expired_timeout(struct ti
+@@ -2113,6 +2228,46 @@ static void mt_expired_timeout(struct timer_list *t)
  	clear_bit_unlock(MT_IO_FLAGS_RUNNING, &td->mt_io_flags);
  }
  
@@ -447,7 +566,7 @@ index 4e19a0c4d..967fe20b6 100644
  static int mt_probe(struct hid_device *hdev, const struct hid_device_id *id)
  {
  	int ret, i;
-@@ -2142,6 +2297,9 @@ static int mt_probe(struct hid_device *h
+@@ -2141,6 +2296,9 @@ static int mt_probe(struct hid_device *hdev, const struct hid_device_id *id)
  	td->inputmode_value = MT_INPUTMODE_TOUCHSCREEN;
  	hid_set_drvdata(hdev, td);
  
@@ -457,7 +576,7 @@ index 4e19a0c4d..967fe20b6 100644
  	INIT_LIST_HEAD(&td->applications);
  	INIT_LIST_HEAD(&td->reports);
  
-@@ -2180,8 +2338,10 @@ static int mt_probe(struct hid_device *h
+@@ -2179,8 +2337,10 @@ static int mt_probe(struct hid_device *hdev, const struct hid_device_id *id)
  	timer_setup(&td->release_timer, mt_expired_timeout, 0);
  
  	ret = hid_parse(hdev);
@@ -469,7 +588,7 @@ index 4e19a0c4d..967fe20b6 100644
  
  	if (mtclass->name == MT_CLS_APPLE_TOUCHBAR &&
  	    !hid_find_field(hdev, HID_INPUT_REPORT,
-@@ -2195,8 +2355,10 @@ static int mt_probe(struct hid_device *h
+@@ -2194,8 +2354,10 @@ static int mt_probe(struct hid_device *hdev, const struct hid_device_id *id)
  		hdev->quirks |= HID_QUIRK_NOGET;
  
  	ret = hid_hw_start(hdev, HID_CONNECT_DEFAULT);
@@ -481,7 +600,7 @@ index 4e19a0c4d..967fe20b6 100644
  
  	ret = sysfs_create_group(&hdev->dev.kobj, &mt_attribute_group);
  	if (ret)
-@@ -2227,13 +2389,24 @@ static int mt_suspend(struct hid_device
+@@ -2226,13 +2388,24 @@ static int mt_suspend(struct hid_device *hdev, pm_message_t state)
  
  static int mt_reset_resume(struct hid_device *hdev)
  {
@@ -506,7 +625,7 @@ index 4e19a0c4d..967fe20b6 100644
  	/* Some Elan legacy devices require SET_IDLE to be set on resume.
  	 * It should be safe to send it to other devices too.
  	 * Tested on 3M, Stantum, Cypress, Zytronic, eGalax, and Elan panels. */
-@@ -2242,13 +2415,33 @@ static int mt_resume(struct hid_device *
+@@ -2241,13 +2414,33 @@ static int mt_resume(struct hid_device *hdev)
  
  	mt_set_modes(hdev, HID_LATENCY_NORMAL, TOUCHPAD_REPORT_ALL);
  
@@ -540,7 +659,7 @@ index 4e19a0c4d..967fe20b6 100644
  	timer_shutdown_sync(&td->release_timer);
  
  	sysfs_remove_group(&hdev->dev.kobj, &mt_attribute_group);
-@@ -2257,6 +2450,17 @@ static void mt_remove(struct hid_device
+@@ -2256,6 +2449,17 @@ static void mt_remove(struct hid_device *hdev)
  
  static void mt_on_hid_hw_open(struct hid_device *hdev)
  {
@@ -558,7 +677,7 @@ index 4e19a0c4d..967fe20b6 100644
  	mt_set_modes(hdev, HID_LATENCY_NORMAL, TOUCHPAD_REPORT_ALL);
  }
  
-@@ -2264,6 +2468,15 @@ static void mt_on_hid_hw_close(struct hi
+@@ -2263,6 +2467,15 @@ static void mt_on_hid_hw_close(struct hid_device *hdev)
  {
  	struct mt_device *td = hid_get_drvdata(hdev);
  
@@ -574,7 +693,7 @@ index 4e19a0c4d..967fe20b6 100644
  	if (td->mtclass.quirks & MT_QUIRK_KEEP_LATENCY_ON_CLOSE)
  		mt_set_modes(hdev, HID_LATENCY_NORMAL, TOUCHPAD_REPORT_NONE);
  	else
-@@ -2716,6 +2929,16 @@ static const struct hid_device_id mt_dev
+@@ -2715,6 +2928,16 @@ static const struct hid_device_id mt_devices[] = {
  		HID_USB_DEVICE(USB_VENDOR_ID_APPLE,
  			USB_DEVICE_ID_APPLE_TOUCHBAR_DISPLAY) },
  
@@ -687,6 +806,20 @@ index 000000000..a171ea656
 +MODULE_AUTHOR("Linux Surface Project");
 +MODULE_DESCRIPTION("Microsoft Surface HID driver");
 +MODULE_LICENSE("GPL");
+diff --git a/drivers/hid/intel-thc-hid/intel-thc/intel-thc-dma.c b/drivers/hid/intel-thc-hid/intel-thc/intel-thc-dma.c
+index c80ef8c20..ebd9180a0 100644
+--- a/drivers/hid/intel-thc-hid/intel-thc/intel-thc-dma.c
++++ b/drivers/hid/intel-thc-hid/intel-thc/intel-thc-dma.c
+@@ -641,7 +641,8 @@ static int read_dma_buffer(struct thc_device *dev,
+ 	}
+ 
+ 	sg = read_config->sgls[prd_table_index];
+-	ret = sg_copy_to_buffer(sg, nent, read_buff, mes_len);
++	ret = sg_copy_to_buffer(sg, read_config->sgls_nent_pages[prd_table_index],
++				read_buff, mes_len);
+ 	if (ret != mes_len) {
+ 		dev_err_once(dev->dev, "Copied %zu bytes instead of requested %zu\n",
+ 			     ret, mes_len);
 diff --git a/drivers/hid/ipts/Kconfig b/drivers/hid/ipts/Kconfig
 new file mode 100644
 index 000000000..297401bd3
@@ -2368,10 +2501,10 @@ index 000000000..fb5b5c13e
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/hid/ipts/mei.c b/drivers/hid/ipts/mei.c
 new file mode 100644
-index 000000000..1e0395cea
+index 000000000..60c2ec51b
 --- /dev/null
 +++ b/drivers/hid/ipts/mei.c
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,183 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +/*
 + * Copyright (c) 2023 Dorian Stoll
@@ -2397,13 +2530,6 @@ index 000000000..1e0395cea
 +{
 +	down_write(lock);
 +	list_add(new, head);
-+	up_write(lock);
-+}
-+
-+static void locked_list_del(struct list_head *entry, struct rw_semaphore *lock)
-+{
-+	down_write(lock);
-+	list_del(entry);
 +	up_write(lock);
 +}
 +
@@ -2459,7 +2585,7 @@ index 000000000..1e0395cea
 +	if (!rsp)
 +		return -EFAULT;
 +
-+	down_read(&mei->message_lock);
++	down_write(&mei->message_lock);
 +
 +	/*
 +	 * Iterate over the list of received messages, and check if there is one
@@ -2470,20 +2596,22 @@ index 000000000..1e0395cea
 +			break;
 +	}
 +
-+	up_read(&mei->message_lock);
-+
 +	/*
 +	 * If entry is not the list head, this means that the loop above has been stopped early,
-+	 * and that we found a matching element. We drop the message from the list and return it.
++	 * and that we found a matching element. We drop the message from the list while still
++	 * holding the lock, so that no other waiter can claim the same entry, and return it.
 +	 */
 +	if (!list_entry_is_head(entry, &mei->messages, list)) {
-+		locked_list_del(&entry->list, &mei->message_lock);
++		list_del(&entry->list);
++		up_write(&mei->message_lock);
 +
 +		*rsp = entry->rsp;
 +		devm_kfree(&mei->cldev->dev, entry);
 +
 +		return 0;
 +	}
++
++	up_write(&mei->message_lock);
 +
 +	return -EAGAIN;
 +}
@@ -6360,11 +6488,36 @@ index 000000000..aec320d4e
 +
 +int ithc_reset(struct ithc *ithc);
 +
+diff --git a/drivers/hwmon/surface_fan.c b/drivers/hwmon/surface_fan.c
+index aafb4ac92..5fb18ae6c 100644
+--- a/drivers/hwmon/surface_fan.c
++++ b/drivers/hwmon/surface_fan.c
+@@ -64,6 +64,8 @@ static int surface_fan_probe(struct ssam_device *sdev)
+ 
+ static const struct ssam_device_id ssam_fan_match[] = {
+ 	{ SSAM_SDEV(FAN, SAM, 0x01, 0x01) },
++	{ SSAM_SDEV(FAN, KIP, 0x01, 0x01) },
++	{ SSAM_SDEV(FAN, KIP, 0x02, 0x01) },
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(ssam, ssam_fan_match);
+diff --git a/drivers/hwmon/surface_temp.c b/drivers/hwmon/surface_temp.c
+index 8510bfa60..078c1adb2 100644
+--- a/drivers/hwmon/surface_temp.c
++++ b/drivers/hwmon/surface_temp.c
+@@ -216,6 +216,7 @@ static int ssam_temp_probe(struct ssam_device *sdev)
+ 
+ static const struct ssam_device_id ssam_temp_match[] = {
+ 	{ SSAM_SDEV(TMP, SAM, 0x00, 0x02) },
++	{ SSAM_SDEV(TMP, KIP, 0x00, 0x02) },
+ 	{ },
+ };
+ MODULE_DEVICE_TABLE(ssam, ssam_temp_match);
 diff --git a/drivers/i2c/i2c-core-acpi.c b/drivers/i2c/i2c-core-acpi.c
-index e5b27375a..4fd633da6 100644
+index 84841ed13..ca8abcb7f 100644
 --- a/drivers/i2c/i2c-core-acpi.c
 +++ b/drivers/i2c/i2c-core-acpi.c
-@@ -666,6 +666,27 @@ static int acpi_gsb_i2c_write_bytes(stru
+@@ -671,6 +671,27 @@ static int acpi_gsb_i2c_write_bytes(struct i2c_client *client,
  	return (ret == 1) ? 0 : -EIO;
  }
  
@@ -6392,11 +6545,10 @@ index e5b27375a..4fd633da6 100644
  static acpi_status
  i2c_acpi_space_handler(u32 function, acpi_physical_address command,
  			u32 bits, u64 *value64,
-@@ -766,6 +787,19 @@ i2c_acpi_space_handler(u32 function, acp
- 					gsb->data, info->access_length);
+@@ -772,6 +793,19 @@ i2c_acpi_space_handler(u32 function, acpi_physical_address command,
  		}
  		break;
-+
+ 
 +	case ACPI_GSB_ACCESS_ATTRIB_RAW_BYTES:
 +		if (action == ACPI_READ) {
 +			dev_warn(&adapter->dev,
@@ -6409,14 +6561,15 @@ index e5b27375a..4fd633da6 100644
 +					gsb->data, info->access_length);
 +		}
 +		break;
- 
++
  	default:
  		dev_warn(&adapter->dev, "protocol 0x%02x not supported for client 0x%02x\n",
+ 			 accessor_type, client->addr);
 diff --git a/drivers/input/misc/soc_button_array.c b/drivers/input/misc/soc_button_array.c
-index 064243677..aa86f0007 100644
+index 863e9d8c2..5ce5255a4 100644
 --- a/drivers/input/misc/soc_button_array.c
 +++ b/drivers/input/misc/soc_button_array.c
-@@ -547,8 +547,8 @@ static const struct soc_device_data soc_
+@@ -547,8 +547,8 @@ static const struct soc_device_data soc_device_MSHW0028 = {
   * Both, the Surface Pro 4 (surfacepro3_button.c) and the above mentioned
   * devices use MSHW0040 for power and volume buttons, however the way they
   * have to be addressed differs. Make sure that we only load this drivers
@@ -6427,46 +6580,55 @@ index 064243677..aa86f0007 100644
   */
  #define MSHW0040_DSM_REVISION		0x01
  #define MSHW0040_DSM_GET_OMPR		0x02	// get OEM Platform Revision
-@@ -559,31 +559,14 @@ static const guid_t MSHW0040_DSM_UUID =
+@@ -559,29 +559,26 @@ static const guid_t MSHW0040_DSM_UUID =
  static int soc_device_check_MSHW0040(struct device *dev)
  {
  	acpi_handle handle = ACPI_HANDLE(dev);
 -	union acpi_object *result;
 -	u64 oem_platform_rev = 0;	// valid revisions are nonzero
-+	bool exists;
- 
+-
 -	// get OEM platform revision
 -	result = acpi_evaluate_dsm_typed(handle, &MSHW0040_DSM_UUID,
 -					 MSHW0040_DSM_REVISION,
 -					 MSHW0040_DSM_GET_OMPR, NULL,
 -					 ACPI_TYPE_INTEGER);
-+	// check if OEM platform revision DSM call exists
-+	exists = acpi_check_dsm(handle, &MSHW0040_DSM_UUID,
-+				MSHW0040_DSM_REVISION,
-+				BIT(MSHW0040_DSM_GET_OMPR));
- 
+-
 -	if (result) {
 -		oem_platform_rev = result->integer.value;
 -		ACPI_FREE(result);
 -	}
--
--	/*
++	bool exists;
++	int gpio, irq, error;
++
++	// check if OEM platform revision DSM call exists
++	exists = acpi_check_dsm(handle, &MSHW0040_DSM_UUID,
++				MSHW0040_DSM_REVISION,
++				BIT(MSHW0040_DSM_GET_OMPR));
++	if (!exists)
++		return -ENODEV;
+ 
+ 	/*
 -	 * If the revision is zero here, the _DSM evaluation has failed. This
 -	 * indicates that we have a Pro 4 or Book 1 and this driver should not
 -	 * be used.
--	 */
++	 * Explicitly check if the GPIO controller is ready. The generic
++	 * button creation path deliberately ignores -EPROBE_DEFER because
++	 * some Intel platforms expose virtual GPIO resources which never
++	 * acquire a GPIO provider. MSHW0040, however, is expected to have
++	 * a real power-button GPIO at index 0.
+ 	 */
 -	if (oem_platform_rev == 0)
 -		return -ENODEV;
 -
 -	dev_dbg(dev, "OEM Platform Revision %llu\n", oem_platform_rev);
--
--	return 0;
-+	return exists ? 0 : -ENODEV;
- }
++	error = soc_button_lookup_gpio(dev, 0, &gpio, &irq);
++	if (error == -EPROBE_DEFER)
++		return error;
  
- /*
+ 	return 0;
+ }
 diff --git a/drivers/input/touchscreen/surface3_spi.c b/drivers/input/touchscreen/surface3_spi.c
-index 6074b7730..6aa3e1d6f 100644
+index e7972d66e..f2de62d47 100644
 --- a/drivers/input/touchscreen/surface3_spi.c
 +++ b/drivers/input/touchscreen/surface3_spi.c
 @@ -25,6 +25,12 @@
@@ -6482,7 +6644,7 @@ index 6074b7730..6aa3e1d6f 100644
  struct surface3_ts_data {
  	struct spi_device *spi;
  	struct gpio_desc *gpiod_rst[2];
-@@ -317,6 +323,13 @@ static int surface3_spi_create_pen_input
+@@ -317,6 +323,13 @@ static int surface3_spi_create_pen_input(struct surface3_ts_data *data)
  	return 0;
  }
  
@@ -6496,7 +6658,7 @@ index 6074b7730..6aa3e1d6f 100644
  static int surface3_spi_probe(struct spi_device *spi)
  {
  	struct surface3_ts_data *data;
-@@ -359,6 +372,19 @@ static int surface3_spi_probe(struct spi
+@@ -359,6 +372,19 @@ static int surface3_spi_probe(struct spi_device *spi)
  	if (error)
  		return error;
  
@@ -6517,29 +6679,28 @@ index 6074b7730..6aa3e1d6f 100644
  }
  
 diff --git a/drivers/iommu/intel/iommu.c b/drivers/iommu/intel/iommu.c
-index 2e3b3ab21..e49ed6843 100644
+index 5a2e705a2..51941fdfc 100644
 --- a/drivers/iommu/intel/iommu.c
 +++ b/drivers/iommu/intel/iommu.c
-@@ -39,6 +39,18 @@
+@@ -38,6 +38,17 @@
+ #define IS_USB_DEVICE(pdev) ((pdev->class >> 8) == PCI_CLASS_SERIAL_USB)
  #define IS_ISA_DEVICE(pdev) ((pdev->class >> 8) == PCI_CLASS_BRIDGE_ISA)
  #define IS_AZALIA(pdev) ((pdev)->vendor == 0x8086 && (pdev)->device == 0x3a3e)
- 
 +#define IS_IPTS(pdev) ( \
 +		((pdev)->vendor == PCI_VENDOR_ID_INTEL && (pdev)->device == 0x9D3E) || \
 +		((pdev)->vendor == PCI_VENDOR_ID_INTEL && (pdev)->device == 0x34E4) \
 +	)
 +
-+#define IS_INTEL_IPU(pdev) ((pdev)->vendor == PCI_VENDOR_ID_INTEL &&	\
-+			   ((pdev)->device == 0x9a19 ||		\
-+			    (pdev)->device == 0x9a39 ||		\
-+			    (pdev)->device == 0x4e19 ||		\
-+			    (pdev)->device == 0x465d ||		\
++#define IS_INTEL_IPU(pdev) ((pdev)->vendor == PCI_VENDOR_ID_INTEL &&   \
++			   ((pdev)->device == 0x9a19 ||	 \
++			    (pdev)->device == 0x9a39 ||	 \
++			    (pdev)->device == 0x4e19 ||	 \
++			    (pdev)->device == 0x465d ||	 \
 +			    (pdev)->device == 0x1919))
-+
- #define IOAPIC_RANGE_START	(0xfee00000)
- #define IOAPIC_RANGE_END	(0xfeefffff)
+ 
  #define IOVA_START_ADDR		(0x1000)
-@@ -207,12 +219,16 @@ int intel_iommu_sm = IS_ENABLED(CONFIG_I
+ 
+@@ -205,12 +216,16 @@ int intel_iommu_sm = IS_ENABLED(CONFIG_INTEL_IOMMU_SCALABLE_MODE_DEFAULT_ON);
  int intel_iommu_enabled = 0;
  EXPORT_SYMBOL_GPL(intel_iommu_enabled);
  
@@ -6556,7 +6717,7 @@ index 2e3b3ab21..e49ed6843 100644
  
  const struct iommu_ops intel_iommu_ops;
  
-@@ -1412,6 +1428,12 @@ static int device_def_domain_type(struct
+@@ -1410,6 +1425,12 @@ static int device_def_domain_type(struct device *dev)
  
  		if ((iommu_identity_mapping & IDENTMAP_AZALIA) && IS_AZALIA(pdev))
  			return IOMMU_DOMAIN_IDENTITY;
@@ -6569,7 +6730,7 @@ index 2e3b3ab21..e49ed6843 100644
  	}
  
  	return 0;
-@@ -1711,6 +1733,12 @@ static int __init init_dmars(void)
+@@ -1826,6 +1847,12 @@ static int __init init_dmars(void)
  		iommu_set_root_entry(iommu);
  	}
  
@@ -6582,7 +6743,7 @@ index 2e3b3ab21..e49ed6843 100644
  	check_tylersburg_isoch();
  
  	/*
-@@ -3975,6 +4003,30 @@ static void quirk_iommu_igfx(struct pci_
+@@ -4084,6 +4111,30 @@ static void quirk_iommu_igfx(struct pci_dev *dev)
  /* Q35 integrated gfx dmar support is totally busted. */
  DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_INTEL, 0x29b2, quirk_iommu_igfx);
  
@@ -6613,7 +6774,7 @@ index 2e3b3ab21..e49ed6843 100644
  /* G4x/GM45 integrated gfx dmar support is totally busted. */
  DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_INTEL, 0x2a40, quirk_iommu_igfx);
  DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_INTEL, 0x2e00, quirk_iommu_igfx);
-@@ -4013,6 +4065,13 @@ DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_I
+@@ -4122,6 +4173,13 @@ DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_INTEL, 0x1632, quirk_iommu_igfx);
  DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_INTEL, 0x163A, quirk_iommu_igfx);
  DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_INTEL, 0x163D, quirk_iommu_igfx);
  
@@ -6631,10 +6792,11 @@ diff --git a/drivers/iommu/intel/irq_remapping.c b/drivers/iommu/intel/irq_remap
 index 25c26f706..772bb0d8e 100644
 --- a/drivers/iommu/intel/irq_remapping.c
 +++ b/drivers/iommu/intel/irq_remapping.c
-@@ -382,6 +382,22 @@ static int set_msi_sid(struct irte *irte
+@@ -381,6 +381,22 @@ static int set_msi_sid(struct irte *irte, struct pci_dev *dev)
+ 	data.busmatch_count = 0;
  	pci_for_each_dma_alias(dev, set_msi_sid_cb, &data);
  
- 	/*
++	/*
 +	 * The Intel Touch Host Controller is at 00:10.6, but for some reason
 +	 * the MSI interrupts have request id 01:05.0.
 +	 * Disable id verification to work around this.
@@ -6650,12 +6812,11 @@ index 25c26f706..772bb0d8e 100644
 +		}
 +	}
 +
-+	/*
+ 	/*
  	 * DMA alias provides us with a PCI device and alias.  The only case
  	 * where the it will return an alias on a different bus than the
- 	 * device is the case of a PCIe-to-PCI bridge, where the alias is for
 diff --git a/drivers/leds/Kconfig b/drivers/leds/Kconfig
-index 1fd8161a1..a58863177 100644
+index 30cd64d41..82edc7847 100644
 --- a/drivers/leds/Kconfig
 +++ b/drivers/leds/Kconfig
 @@ -1035,6 +1035,18 @@ config LEDS_TPS6105X
@@ -6678,10 +6839,10 @@ index 1fd8161a1..a58863177 100644
  	tristate "LED support for SGI Octane machines"
  	depends on LEDS_CLASS
 diff --git a/drivers/leds/Makefile b/drivers/leds/Makefile
-index ac3e3572c..2bf9b6be6 100644
+index 7c38dbef4..40f2bfd52 100644
 --- a/drivers/leds/Makefile
 +++ b/drivers/leds/Makefile
-@@ -96,6 +96,7 @@ obj-$(CONFIG_LEDS_TCA6507)		+= leds-tca6
+@@ -97,6 +97,7 @@ obj-$(CONFIG_LEDS_TCA6507)		+= leds-tca6507.o
  obj-$(CONFIG_LEDS_TI_LMU_COMMON)	+= leds-ti-lmu-common.o
  obj-$(CONFIG_LEDS_TLC591XX)		+= leds-tlc591xx.o
  obj-$(CONFIG_LEDS_TPS6105X)		+= leds-tps6105x.o
@@ -6881,10 +7042,10 @@ index 000000000..35aeb5db8
 +MODULE_DESCRIPTION("LED driver for TPS68470 PMIC");
 +MODULE_LICENSE("GPL v2");
 diff --git a/drivers/media/i2c/dw9719.c b/drivers/media/i2c/dw9719.c
-index 3b7ba88fd..440888507 100644
+index 5d5da0439..a7b62b9a6 100644
 --- a/drivers/media/i2c/dw9719.c
 +++ b/drivers/media/i2c/dw9719.c
-@@ -121,6 +121,9 @@ static int dw9719_power_up(struct dw9719
+@@ -121,6 +121,9 @@ static int dw9719_power_up(struct dw9719_device *dw9719, bool detect)
  	if (ret)
  		return ret;
  
@@ -6895,7 +7056,7 @@ index 3b7ba88fd..440888507 100644
  	 * Need 100us to transition from SHUTDOWN to STANDBY.
  	 * Jiggle the SCL pin to wake up the device (even when the regulator is
 diff --git a/drivers/media/i2c/ov13858.c b/drivers/media/i2c/ov13858.c
-index 09d58e8b1..015493a16 100644
+index f3f12e8f0..e153e45e6 100644
 --- a/drivers/media/i2c/ov13858.c
 +++ b/drivers/media/i2c/ov13858.c
 @@ -2,6 +2,7 @@
@@ -6906,14 +7067,14 @@ index 09d58e8b1..015493a16 100644
  #include <linux/clk.h>
  #include <linux/i2c.h>
  #include <linux/module.h>
-@@ -119,6 +120,14 @@ struct ov13858_mode {
+@@ -125,6 +126,14 @@ struct ov13858_mode {
  	struct ov13858_reg_list reg_list;
  };
  
 +// Or use standard names that might be more correct:
 +static const char * const ov13858_supply_names[] = {
 +	"avdd",    // Analog voltage
-+	"pwr1",    // Digital core voltage
++	"dvdd",    // Digital core voltage
 +};
 +
 +#define OV13858_NUM_SUPPLIES ARRAY_SIZE(ov13858_supply_names)
@@ -6921,7 +7082,7 @@ index 09d58e8b1..015493a16 100644
  /* 4224x3136 needs 1080Mbps/lane, 4 lanes */
  static const struct ov13858_reg mipi_data_rate_1080mbps[] = {
  	/* PLL1 registers */
-@@ -1046,12 +1055,126 @@ struct ov13858 {
+@@ -1054,12 +1063,125 @@ struct ov13858 {
  	/* Current mode */
  	const struct ov13858_mode *cur_mode;
  
@@ -6935,7 +7096,6 @@ index 09d58e8b1..015493a16 100644
  
  #define to_ov13858(_sd)	container_of(_sd, struct ov13858, sd)
  
-+
 +static int ov13858_get_regulators(struct ov13858 *ov13858)
 +{
 +	unsigned int i;
@@ -7036,7 +7196,7 @@ index 09d58e8b1..015493a16 100644
 +static int ov13858_get_gpios(struct ov13858 *ov13858)
 +{
 +	ov13858->reset = devm_gpiod_get_optional(ov13858->dev, "reset",
-+	                                         GPIOD_OUT_HIGH);
++						 GPIOD_OUT_HIGH);
 +	if (IS_ERR(ov13858->reset)) {
 +		dev_err(ov13858->dev, "Error fetching reset GPIO\n");
 +		return PTR_ERR(ov13858->reset);
@@ -7048,7 +7208,7 @@ index 09d58e8b1..015493a16 100644
  /* Read registers up to 4 at a time */
  static int ov13858_read_reg(struct ov13858 *ov13858, u16 reg, u32 len,
  			    u32 *val)
-@@ -1498,8 +1621,11 @@ static int ov13858_identify_module(struc
+@@ -1543,8 +1665,11 @@ static int ov13858_identify_module(struct ov13858 *ov13858)
  	int ret;
  	u32 val;
  
@@ -7056,11 +7216,11 @@ index 09d58e8b1..015493a16 100644
  	ret = ov13858_read_reg(ov13858, OV13858_REG_CHIP_ID,
  			       OV13858_REG_VALUE_24BIT, &val);
 +	dev_info(ov13858->dev, "Chip ID read result: ret=%d, val=0x%06x (expected 0x%06x)\n",
-+	         ret, val, OV13858_CHIP_ID);
++		 ret, val, OV13858_CHIP_ID);
  	if (ret)
  		return ret;
  
-@@ -1509,6 +1635,7 @@ static int ov13858_identify_module(struc
+@@ -1554,6 +1679,7 @@ static int ov13858_identify_module(struct ov13858 *ov13858)
  		return -EIO;
  	}
  
@@ -7068,7 +7228,7 @@ index 09d58e8b1..015493a16 100644
  	return 0;
  }
  
-@@ -1678,14 +1805,33 @@ static int ov13858_probe(struct i2c_clie
+@@ -1729,14 +1855,33 @@ static int ov13858_probe(struct i2c_client *client)
  				     "external clock %lu is not supported\n",
  				     freq);
  
@@ -7103,7 +7263,7 @@ index 09d58e8b1..015493a16 100644
  	}
  
  	/* Set default mode to max resolution */
-@@ -1693,7 +1839,7 @@ static int ov13858_probe(struct i2c_clie
+@@ -1744,7 +1889,7 @@ static int ov13858_probe(struct i2c_client *client)
  
  	ret = ov13858_init_controls(ov13858);
  	if (ret)
@@ -7112,7 +7272,7 @@ index 09d58e8b1..015493a16 100644
  
  	/* Initialize subdev */
  	ov13858->sd.internal_ops = &ov13858_internal_ops;
-@@ -1729,6 +1875,10 @@ error_media_entity:
+@@ -1780,6 +1925,10 @@ error_media_entity:
  
  error_handler_free:
  	ov13858_free_controls(ov13858);
@@ -7123,7 +7283,7 @@ index 09d58e8b1..015493a16 100644
  	dev_err(ov13858->dev, "%s failed:%d\n", __func__, ret);
  
  	return ret;
-@@ -1744,6 +1894,9 @@ static void ov13858_remove(struct i2c_cl
+@@ -1795,6 +1944,9 @@ static void ov13858_remove(struct i2c_client *client)
  	ov13858_free_controls(ov13858);
  
  	pm_runtime_disable(ov13858->dev);
@@ -7133,7 +7293,7 @@ index 09d58e8b1..015493a16 100644
  }
  
  static const struct i2c_device_id ov13858_id_table[] = {
-@@ -1765,6 +1918,7 @@ MODULE_DEVICE_TABLE(acpi, ov13858_acpi_i
+@@ -1816,6 +1968,7 @@ MODULE_DEVICE_TABLE(acpi, ov13858_acpi_ids);
  static struct i2c_driver ov13858_i2c_driver = {
  	.driver = {
  		.name = "ov13858",
@@ -7142,22 +7302,37 @@ index 09d58e8b1..015493a16 100644
  	},
  	.probe = ov13858_probe,
 diff --git a/drivers/media/i2c/ov5693.c b/drivers/media/i2c/ov5693.c
-index 4cc796bbe..02236f3db 100644
+index 496c3cb58..fcda1117c 100644
 --- a/drivers/media/i2c/ov5693.c
 +++ b/drivers/media/i2c/ov5693.c
-@@ -1396,6 +1396,7 @@ static const struct dev_pm_ops ov5693_pm
+@@ -53,10 +53,10 @@
  
- static const struct acpi_device_id ov5693_acpi_match[] = {
- 	{"INT33BE"},
-+	{"OVTI5693"},
- 	{},
- };
- MODULE_DEVICE_TABLE(acpi, ov5693_acpi_match);
+ /* Analogue Gain */
+ #define OV5693_GAIN_CTRL_REG			CCI_REG16(0x350a)
+-#define OV5693_GAIN_CTRL_MASK			GENMASK(10, 4)
++#define OV5693_GAIN_CTRL_MASK			GENMASK(10, 0)
+ #define OV5693_GAIN_MIN				1
+-#define OV5693_GAIN_MAX				127
+-#define OV5693_GAIN_DEF				8
++#define OV5693_GAIN_MAX				2047
++#define OV5693_GAIN_DEF				16
+ #define OV5693_GAIN_STEP			1
+ 
+ /* Digital Gain */
+@@ -452,7 +452,7 @@ static int ov5693_analog_gain_configure(struct ov5693_device *ov5693, u32 gain)
+ {
+ 	int ret = 0;
+ 
+-	gain = (gain << 4) & OV5693_GAIN_CTRL_MASK;
++	gain &= OV5693_GAIN_CTRL_MASK;
+ 
+ 	cci_write(ov5693->regmap, OV5693_GAIN_CTRL_REG, gain, &ret);
+ 
 diff --git a/drivers/media/i2c/ov7251.c b/drivers/media/i2c/ov7251.c
-index 311c61d9e..a1a91b41e 100644
+index bd3927e30..277c59b6a 100644
 --- a/drivers/media/i2c/ov7251.c
 +++ b/drivers/media/i2c/ov7251.c
-@@ -1052,7 +1052,7 @@ static int ov7251_s_ctrl(struct v4l2_ctr
+@@ -1052,7 +1052,7 @@ static int ov7251_s_ctrl(struct v4l2_ctrl *ctrl)
  	case V4L2_CID_EXPOSURE:
  		ret = ov7251_set_exposure(ov7251, ctrl->val);
  		break;
@@ -7166,7 +7341,7 @@ index 311c61d9e..a1a91b41e 100644
  		ret = ov7251_set_gain(ov7251, ctrl->val);
  		break;
  	case V4L2_CID_TEST_PATTERN:
-@@ -1578,7 +1578,7 @@ static int ov7251_init_ctrls(struct ov72
+@@ -1580,7 +1580,7 @@ static int ov7251_init_ctrls(struct ov7251 *ov7251)
  	ov7251->exposure = v4l2_ctrl_new_std(&ov7251->ctrls, &ov7251_ctrl_ops,
  					     V4L2_CID_EXPOSURE, 1, 32, 1, 32);
  	ov7251->gain = v4l2_ctrl_new_std(&ov7251->ctrls, &ov7251_ctrl_ops,
@@ -7176,23 +7351,12 @@ index 311c61d9e..a1a91b41e 100644
  				     V4L2_CID_TEST_PATTERN,
  				     ARRAY_SIZE(ov7251_test_pattern_menu) - 1,
 diff --git a/drivers/media/pci/intel/ipu-bridge.c b/drivers/media/pci/intel/ipu-bridge.c
-index bd64c0400..905f5d63f 100644
+index 3739c4a2a..57ba00a24 100644
 --- a/drivers/media/pci/intel/ipu-bridge.c
 +++ b/drivers/media/pci/intel/ipu-bridge.c
-@@ -63,6 +63,10 @@ static const struct ipu_sensor_config ip
- 	IPU_SENSOR_CONFIG("INT33BE", 1, 419200000),
- 	/* Onsemi MT9M114 */
- 	IPU_SENSOR_CONFIG("INT33F0", 1, 384000000),
-+	/* Omnivision OV5693 - Surface Pro 9 */
-+	IPU_SENSOR_CONFIG("OVTI5693", 1, 419200000),
-+	/* Omnivision OV13858 - Surface Pro 9 */
-+	IPU_SENSOR_CONFIG("OVTID858", 4, 540000000),
- 	/* Omnivision OV2740 */
- 	IPU_SENSOR_CONFIG("INT3474", 1, 180000000),
- 	/* Omnivision OV5670 */
-@@ -192,6 +196,20 @@ static const struct dmi_system_id upside
+@@ -262,6 +262,13 @@ static const struct dmi_system_id upside_down_sensor_dmi_ids[] = {
  		},
- 		.driver_data = "OVTI02E1",
+ 		.driver_data = "OVTI02C1",
  	},
 +	{
 +		.matches = {
@@ -7201,12 +7365,21 @@ index bd64c0400..905f5d63f 100644
 +		},
 +		.driver_data = "INT33BE",
 +	},
+ 	{
+ 		/* Microsoft Surface Pro 9, front sensor */
+ 		.matches = {
+@@ -278,6 +285,15 @@ static const struct dmi_system_id upside_down_sensor_dmi_ids[] = {
+ 		},
+ 		.driver_data = "OVTID858",
+ 	},
 +	{
 +		.matches = {
-+			DMI_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
-+			DMI_MATCH(DMI_PRODUCT_NAME, "Surface Pro 9"),
++			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
++			DMI_EXACT_MATCH(DMI_PRODUCT_NAME,
++					"Surface Pro for Business 13in 12th Ed Intel"),
 +		},
-+		.driver_data = "OVTI5693",
++		/* OVTID858 is the rear camera on this model. */
++		.driver_data = "OVTID858",
 +	},
  	{} /* Terminating entry */
  };
@@ -7215,7 +7388,7 @@ diff --git a/drivers/media/v4l2-core/v4l2-async.c b/drivers/media/v4l2-core/v4l2
 index 460bf3dbb..d395f7517 100644
 --- a/drivers/media/v4l2-core/v4l2-async.c
 +++ b/drivers/media/v4l2-core/v4l2-async.c
-@@ -810,6 +810,10 @@ int __v4l2_async_register_subdev(struct
+@@ -810,6 +810,10 @@ int __v4l2_async_register_subdev(struct v4l2_subdev *sd, struct module *module)
  
  	INIT_LIST_HEAD(&sd->asc_list);
  
@@ -7227,10 +7400,10 @@ index 460bf3dbb..d395f7517 100644
  	 * No reference taken. The reference is held by the device (struct
  	 * v4l2_subdev.dev), and async sub-device does not exist independently
 diff --git a/drivers/media/v4l2-core/v4l2-fwnode.c b/drivers/media/v4l2-core/v4l2-fwnode.c
-index 570df3c41..8e9ae4b81 100644
+index 9958d3c64..58e573b8a 100644
 --- a/drivers/media/v4l2-core/v4l2-fwnode.c
 +++ b/drivers/media/v4l2-core/v4l2-fwnode.c
-@@ -1272,10 +1272,6 @@ int __v4l2_async_register_subdev_sensor(
+@@ -1271,10 +1271,6 @@ int __v4l2_async_register_subdev_sensor(struct v4l2_subdev *sd, struct module *m
  
  	v4l2_async_subdev_nf_init(notifier, sd);
  
@@ -7241,32 +7414,8 @@ index 570df3c41..8e9ae4b81 100644
  	ret = v4l2_async_nf_parse_fwnode_sensor(sd->dev, notifier);
  	if (ret < 0)
  		goto out_cleanup;
-diff --git a/drivers/misc/mei/hw-me-regs.h b/drivers/misc/mei/hw-me-regs.h
-index b9a676294..3972f9504 100644
---- a/drivers/misc/mei/hw-me-regs.h
-+++ b/drivers/misc/mei/hw-me-regs.h
-@@ -94,6 +94,7 @@
- #define PCI_DEVICE_ID_INTEL_MEI_CDF        0x18D3  /* Cedar Fork */
- 
- #define PCI_DEVICE_ID_INTEL_MEI_ICP_LP     0x34E0  /* Ice Lake Point LP */
-+#define PCI_DEVICE_ID_INTEL_MEI_ICP_LP_3   0x34E4  /* Ice Lake Point LP 3 (iTouch) */
- #define PCI_DEVICE_ID_INTEL_MEI_ICP_N      0x38E0  /* Ice Lake Point N */
- 
- #define PCI_DEVICE_ID_INTEL_MEI_JSP_N      0x4DE0  /* Jasper Lake Point N */
-diff --git a/drivers/misc/mei/pci-me.c b/drivers/misc/mei/pci-me.c
-index 790a46478..e8805bcd3 100644
---- a/drivers/misc/mei/pci-me.c
-+++ b/drivers/misc/mei/pci-me.c
-@@ -98,6 +98,7 @@ static const struct pci_device_id mei_me
- 	{ PCI_DEVICE_DATA(INTEL, MEI_CMP_H_3, MEI_ME_PCH8_ITOUCH_CFG) },
- 
- 	{ PCI_DEVICE_DATA(INTEL, MEI_ICP_LP, MEI_ME_PCH12_CFG) },
-+	{ PCI_DEVICE_DATA(INTEL, MEI_ICP_LP_3, MEI_ME_PCH12_CFG) },
- 	{ PCI_DEVICE_DATA(INTEL, MEI_ICP_N, MEI_ME_PCH12_CFG) },
- 
- 	{ PCI_DEVICE_DATA(INTEL, MEI_TGP_LP, MEI_ME_PCH15_CFG) },
 diff --git a/drivers/net/wireless/ath/ath10k/core.c b/drivers/net/wireless/ath/ath10k/core.c
-index 7c2939cbd..eb402a3a8 100644
+index 286eeaa08..6fbb65ed2 100644
 --- a/drivers/net/wireless/ath/ath10k/core.c
 +++ b/drivers/net/wireless/ath/ath10k/core.c
 @@ -41,6 +41,9 @@ static bool fw_diag_log;
@@ -7299,7 +7448,7 @@ index 7c2939cbd..eb402a3a8 100644
  static const struct ath10k_hw_params ath10k_hw_params_list[] = {
  	{
  		.id = QCA988X_HW_2_0_VERSION,
-@@ -932,6 +941,42 @@ static int ath10k_init_configure_target(
+@@ -932,6 +941,42 @@ static int ath10k_init_configure_target(struct ath10k *ar)
  	return 0;
  }
  
@@ -7342,7 +7491,7 @@ index 7c2939cbd..eb402a3a8 100644
  static const struct firmware *ath10k_fetch_fw_file(struct ath10k *ar,
  						   const char *dir,
  						   const char *file)
-@@ -946,6 +991,18 @@ static const struct firmware *ath10k_fet
+@@ -946,6 +991,18 @@ static const struct firmware *ath10k_fetch_fw_file(struct ath10k *ar,
  	if (dir == NULL)
  		dir = ".";
  
@@ -7362,10 +7511,10 @@ index 7c2939cbd..eb402a3a8 100644
  		snprintf(filename, sizeof(filename), "%s/%s/%s",
  			 dir, ar->board_name, file);
 diff --git a/drivers/net/wireless/marvell/mwifiex/pcie.c b/drivers/net/wireless/marvell/mwifiex/pcie.c
-index a9425e9a9..b82158821 100644
+index ecbe864b0..88c79897f 100644
 --- a/drivers/net/wireless/marvell/mwifiex/pcie.c
 +++ b/drivers/net/wireless/marvell/mwifiex/pcie.c
-@@ -377,6 +377,7 @@ static int mwifiex_pcie_probe(struct pci
+@@ -377,6 +377,7 @@ static int mwifiex_pcie_probe(struct pci_dev *pdev,
  					const struct pci_device_id *ent)
  {
  	struct pcie_service_card *card;
@@ -7373,7 +7522,7 @@ index a9425e9a9..b82158821 100644
  	int ret;
  
  	pr_debug("info: vendor=0x%4.04X device=0x%4.04X rev=%d\n",
-@@ -418,6 +419,12 @@ static int mwifiex_pcie_probe(struct pci
+@@ -418,6 +419,12 @@ static int mwifiex_pcie_probe(struct pci_dev *pdev,
  		return -1;
  	}
  
@@ -7386,7 +7535,7 @@ index a9425e9a9..b82158821 100644
  	return 0;
  }
  
-@@ -1702,9 +1709,21 @@ mwifiex_pcie_send_boot_cmd(struct mwifie
+@@ -1702,9 +1709,21 @@ mwifiex_pcie_send_boot_cmd(struct mwifiex_adapter *adapter, struct sk_buff *skb)
  static void mwifiex_pcie_init_fw_port(struct mwifiex_adapter *adapter)
  {
  	struct pcie_service_card *card = adapter->card;
@@ -7408,11 +7557,30 @@ index a9425e9a9..b82158821 100644
  	/* Write the RX ring read pointer in to reg->rx_rdptr */
  	mwifiex_write_reg(adapter, reg->rx_rdptr, card->rxbd_rdptr | tx_wrap);
  }
+@@ -2830,6 +2849,9 @@ static void mwifiex_pcie_work(struct work_struct *work)
+ 	struct pcie_service_card *card =
+ 		container_of(work, struct pcie_service_card, work);
+ 
++	if (!card->adapter)
++		return;
++
+ 	if (test_and_clear_bit(MWIFIEX_IFACE_WORK_DEVICE_DUMP,
+ 			       &card->work_flags))
+ 		mwifiex_pcie_device_dump_work(card->adapter);
+@@ -3202,6 +3224,8 @@ static void mwifiex_unregister_dev(struct mwifiex_adapter *adapter)
+ 		if (card->msi_enable)
+ 			pci_disable_msi(pdev);
+ 	}
++	if (!card->pci_reset_ongoing)
++		cancel_work_sync(&card->work);
+ 	card->adapter = NULL;
+ }
+ 
 diff --git a/drivers/net/wireless/marvell/mwifiex/pcie_quirks.c b/drivers/net/wireless/marvell/mwifiex/pcie_quirks.c
 index dd6d21f1d..99b024ecb 100644
 --- a/drivers/net/wireless/marvell/mwifiex/pcie_quirks.c
 +++ b/drivers/net/wireless/marvell/mwifiex/pcie_quirks.c
-@@ -13,7 +13,9 @@ static const struct dmi_system_id mwifie
+@@ -13,7 +13,9 @@ static const struct dmi_system_id mwifiex_quirk_table[] = {
  			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
  			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "Surface Pro 4"),
  		},
@@ -7423,7 +7591,7 @@ index dd6d21f1d..99b024ecb 100644
  	},
  	{
  		.ident = "Surface Pro 5",
-@@ -22,7 +24,9 @@ static const struct dmi_system_id mwifie
+@@ -22,7 +24,9 @@ static const struct dmi_system_id mwifiex_quirk_table[] = {
  			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
  			DMI_EXACT_MATCH(DMI_PRODUCT_SKU, "Surface_Pro_1796"),
  		},
@@ -7434,7 +7602,7 @@ index dd6d21f1d..99b024ecb 100644
  	},
  	{
  		.ident = "Surface Pro 5 (LTE)",
-@@ -31,7 +35,9 @@ static const struct dmi_system_id mwifie
+@@ -31,7 +35,9 @@ static const struct dmi_system_id mwifiex_quirk_table[] = {
  			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
  			DMI_EXACT_MATCH(DMI_PRODUCT_SKU, "Surface_Pro_1807"),
  		},
@@ -7445,7 +7613,7 @@ index dd6d21f1d..99b024ecb 100644
  	},
  	{
  		.ident = "Surface Pro 6",
-@@ -39,7 +45,9 @@ static const struct dmi_system_id mwifie
+@@ -39,7 +45,9 @@ static const struct dmi_system_id mwifiex_quirk_table[] = {
  			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
  			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "Surface Pro 6"),
  		},
@@ -7456,7 +7624,7 @@ index dd6d21f1d..99b024ecb 100644
  	},
  	{
  		.ident = "Surface Book 1",
-@@ -47,7 +55,9 @@ static const struct dmi_system_id mwifie
+@@ -47,7 +55,9 @@ static const struct dmi_system_id mwifiex_quirk_table[] = {
  			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
  			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "Surface Book"),
  		},
@@ -7467,7 +7635,7 @@ index dd6d21f1d..99b024ecb 100644
  	},
  	{
  		.ident = "Surface Book 2",
-@@ -55,7 +65,9 @@ static const struct dmi_system_id mwifie
+@@ -55,7 +65,9 @@ static const struct dmi_system_id mwifiex_quirk_table[] = {
  			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
  			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "Surface Book 2"),
  		},
@@ -7478,7 +7646,7 @@ index dd6d21f1d..99b024ecb 100644
  	},
  	{
  		.ident = "Surface Laptop 1",
-@@ -63,7 +75,9 @@ static const struct dmi_system_id mwifie
+@@ -63,7 +75,9 @@ static const struct dmi_system_id mwifiex_quirk_table[] = {
  			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
  			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "Surface Laptop"),
  		},
@@ -7489,7 +7657,7 @@ index dd6d21f1d..99b024ecb 100644
  	},
  	{
  		.ident = "Surface Laptop 2",
-@@ -71,7 +85,9 @@ static const struct dmi_system_id mwifie
+@@ -71,7 +85,9 @@ static const struct dmi_system_id mwifiex_quirk_table[] = {
  			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
  			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "Surface Laptop 2"),
  		},
@@ -7500,7 +7668,7 @@ index dd6d21f1d..99b024ecb 100644
  	},
  	{}
  };
-@@ -89,6 +105,11 @@ void mwifiex_initialize_quirks(struct pc
+@@ -89,6 +105,11 @@ void mwifiex_initialize_quirks(struct pcie_service_card *card)
  		dev_info(&pdev->dev, "no quirks enabled\n");
  	if (card->quirks & QUIRK_FW_RST_D3COLD)
  		dev_info(&pdev->dev, "quirk reset_d3cold enabled\n");
@@ -7526,10 +7694,10 @@ index d6ff964ae..c14eb56eb 100644
  void mwifiex_initialize_quirks(struct pcie_service_card *card);
  int mwifiex_pcie_reset_d3cold_quirk(struct pci_dev *pdev);
 diff --git a/drivers/pci/pci-driver.c b/drivers/pci/pci-driver.c
-index e16aa59dd..562180f05 100644
+index 7efe808cd..2904e56ba 100644
 --- a/drivers/pci/pci-driver.c
 +++ b/drivers/pci/pci-driver.c
-@@ -559,6 +559,9 @@ static void pci_device_shutdown(struct d
+@@ -559,6 +559,9 @@ static void pci_device_shutdown(struct device *dev)
  	struct pci_dev *pci_dev = to_pci_dev(dev);
  	struct pci_driver *drv = pci_dev->driver;
  
@@ -7540,10 +7708,10 @@ index e16aa59dd..562180f05 100644
  
  	if (drv && drv->shutdown)
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 19d6f0569..306545cc0 100644
+index e55679c07..b2d901543 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -6547,3 +6547,52 @@ static void pci_mask_replay_timer_timeou
+@@ -6702,3 +6702,52 @@ static void pci_mask_replay_timer_timeout(struct pci_dev *pdev)
  DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_GLI, 0x9750, pci_mask_replay_timer_timeout);
  DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_GLI, 0x9755, pci_mask_replay_timer_timeout);
  #endif
@@ -7597,7 +7765,7 @@ index 19d6f0569..306545cc0 100644
 +DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_INTEL, 0xa73e, quirk_no_shutdown);  // Thunderbolt 4 NHI
 +DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_INTEL, 0xa7a0, quirk_no_shutdown);  // GPU
 diff --git a/drivers/platform/surface/Kconfig b/drivers/platform/surface/Kconfig
-index f775c6ca1..2075e3852 100644
+index f775c6ca1..f1adf0379 100644
 --- a/drivers/platform/surface/Kconfig
 +++ b/drivers/platform/surface/Kconfig
 @@ -149,6 +149,13 @@ config SURFACE_AGGREGATOR_TABLET_SWITCH
@@ -7614,23 +7782,99 @@ index f775c6ca1..2075e3852 100644
  config SURFACE_DTX
  	tristate "Surface DTX (Detachment System) Driver"
  	depends on SURFACE_AGGREGATOR
+@@ -179,6 +186,21 @@ config SURFACE_GPE
+ 	  accordingly. It is required on those devices to allow wake-ups from
+ 	  suspend by opening the lid.
+ 
++config SURFACE_GPU_POWER
++	tristate "Surface GPU Power Controller Driver"
++	depends on ACPI
++	help
++	  Driver for the GPU power controller (MSHW0216) found on Microsoft
++	  Surface Laptop Studio devices with a discrete NVIDIA GPU.
++
++	  Without this driver, the firmware limits the discrete GPU to 10 W
++	  once it has been runtime-suspended (D3cold). The driver activates
++	  the controller, like Windows does, which removes this limit and
++	  enables NVIDIA Dynamic Boost.
++
++	  Select M or Y here, if you want full discrete GPU performance on
++	  the Surface Laptop Studio.
++
+ config SURFACE_HOTPLUG
+ 	tristate "Surface Hot-Plug Driver"
+ 	depends on ACPI
 diff --git a/drivers/platform/surface/Makefile b/drivers/platform/surface/Makefile
-index 533443309..7efcd0cdb 100644
+index 533443309..de40a819e 100644
 --- a/drivers/platform/surface/Makefile
 +++ b/drivers/platform/surface/Makefile
-@@ -12,6 +12,7 @@ obj-$(CONFIG_SURFACE_AGGREGATOR_CDEV)	+=
+@@ -12,8 +12,10 @@ obj-$(CONFIG_SURFACE_AGGREGATOR_CDEV)	+= surface_aggregator_cdev.o
  obj-$(CONFIG_SURFACE_AGGREGATOR_HUB)	+= surface_aggregator_hub.o
  obj-$(CONFIG_SURFACE_AGGREGATOR_REGISTRY) += surface_aggregator_registry.o
  obj-$(CONFIG_SURFACE_AGGREGATOR_TABLET_SWITCH) += surface_aggregator_tabletsw.o
 +obj-$(CONFIG_SURFACE_BOOK1_DGPU_SWITCH) += surfacebook1_dgpu_switch.o
  obj-$(CONFIG_SURFACE_DTX)		+= surface_dtx.o
  obj-$(CONFIG_SURFACE_GPE)		+= surface_gpe.o
++obj-$(CONFIG_SURFACE_GPU_POWER)	+= surface_gpu_power.o
  obj-$(CONFIG_SURFACE_HOTPLUG)		+= surface_hotplug.o
+ obj-$(CONFIG_SURFACE_PLATFORM_PROFILE)	+= surface_platform_profile.o
+ obj-$(CONFIG_SURFACE_PRO3_BUTTON)	+= surfacepro3_button.o
+diff --git a/drivers/platform/surface/aggregator/controller.c b/drivers/platform/surface/aggregator/controller.c
+index 6a8430cb9..8846d22c6 100644
+--- a/drivers/platform/surface/aggregator/controller.c
++++ b/drivers/platform/surface/aggregator/controller.c
+@@ -2753,12 +2753,20 @@ int ssam_irq_setup(struct ssam_controller *ctrl)
+ 	 */
+ 	const int irqf = IRQF_ONESHOT | IRQF_TRIGGER_RISING | IRQF_NO_AUTOEN;
+ 
+-	gpiod = gpiod_get(dev, "ssam_wakeup-int", GPIOD_ASIS);
+-	if (IS_ERR(gpiod)) {
+-		irq = fwnode_irq_get(dev_fwnode(dev), 0);
+-	} else {
++	/*
++	 * Only fall back to the fwnode IRQ if no wakeup GPIO is described
++	 * at all. Any other error, in particular -EPROBE_DEFER while the
++	 * GPIO controller has not been registered yet, must reach the probe.
++	 */
++	gpiod = gpiod_get_optional(dev, "ssam_wakeup-int", GPIOD_ASIS);
++	if (IS_ERR(gpiod))
++		return PTR_ERR(gpiod);
++
++	if (gpiod) {
+ 		irq = gpiod_to_irq(gpiod);
+ 		gpiod_put(gpiod);
++	} else {
++		irq = fwnode_irq_get(dev_fwnode(dev), 0);
+ 	}
+ 
+ 	if (irq < 0)
+diff --git a/drivers/platform/surface/aggregator/trace.h b/drivers/platform/surface/aggregator/trace.h
+index caf7d3cb5..e4c4947ef 100644
+--- a/drivers/platform/surface/aggregator/trace.h
++++ b/drivers/platform/surface/aggregator/trace.h
+@@ -90,6 +90,7 @@ TRACE_DEFINE_ENUM(SSAM_SSH_TC_SYS);
+ TRACE_DEFINE_ENUM(SSAM_SSH_TC_ACC1);
+ TRACE_DEFINE_ENUM(SSAM_SSH_TC_SHB);
+ TRACE_DEFINE_ENUM(SSAM_SSH_TC_POS);
++TRACE_DEFINE_ENUM(SSAM_SSH_TC_FPR);
+ 
+ #define SSAM_PTR_UID_LEN		9
+ #define SSAM_U8_FIELD_NOT_APPLICABLE	((u16)-1)
+@@ -315,7 +316,8 @@ static inline u32 ssam_trace_get_request_tc(const struct ssh_packet *p)
+ 		{ SSAM_SSH_TC_SYS,			"SYS"  },	\
+ 		{ SSAM_SSH_TC_ACC1,			"ACC1" },	\
+ 		{ SSAM_SSH_TC_SHB,			"SMB"  },	\
+-		{ SSAM_SSH_TC_POS,			"POS"  }	\
++		{ SSAM_SSH_TC_POS,			"POS"  },	\
++		{ SSAM_SSH_TC_FPR,			"FPR"  }	\
+ 	)
+ 
+ DECLARE_EVENT_CLASS(ssam_frame_class,
 diff --git a/drivers/platform/surface/surface3-wmi.c b/drivers/platform/surface/surface3-wmi.c
 index 6c8fb7a4d..22797a53f 100644
 --- a/drivers/platform/surface/surface3-wmi.c
 +++ b/drivers/platform/surface/surface3-wmi.c
-@@ -37,6 +37,13 @@ static const struct dmi_system_id surfac
+@@ -37,6 +37,13 @@ static const struct dmi_system_id surface3_dmi_table[] = {
  			DMI_MATCH(DMI_PRODUCT_NAME, "Surface 3"),
  		},
  	},
@@ -7645,10 +7889,346 @@ index 6c8fb7a4d..22797a53f 100644
  	{ }
  };
 diff --git a/drivers/platform/surface/surface_aggregator_registry.c b/drivers/platform/surface/surface_aggregator_registry.c
-index d37a7e4c6..e0c07e5d8 100644
+index cf3ae252b..0e9803301 100644
 --- a/drivers/platform/surface/surface_aggregator_registry.c
 +++ b/drivers/platform/surface/surface_aggregator_registry.c
-@@ -487,6 +487,9 @@ static const struct acpi_device_id ssam_
+@@ -10,6 +10,7 @@
+  */
+ 
+ #include <linux/acpi.h>
++#include <linux/dmi.h>
+ #include <linux/kernel.h>
+ #include <linux/module.h>
+ #include <linux/of.h>
+@@ -51,6 +52,12 @@ static const struct software_node ssam_node_hub_base = {
+ 	.parent = &ssam_node_root,
+ };
+ 
++/* Property of the battery and AC adapter devices of an EC with DPTF support. */
++static const struct property_entry ssam_node_has_dptf[] = {
++	PROPERTY_ENTRY_BOOL("has_dptf"),
++	{ }
++};
++
+ /* AC adapter. */
+ static const struct software_node ssam_node_bat_ac = {
+ 	.name = "ssam:01:02:01:01:01",
+@@ -67,6 +74,25 @@ static const struct software_node ssam_node_bat_main = {
+ static const struct software_node ssam_node_bat_sb3base = {
+ 	.name = "ssam:01:02:02:01:00",
+ 	.parent = &ssam_node_hub_base,
++	.properties = ssam_node_has_dptf,
++};
++
++/*
++ * AC adapter and primary battery of devices whose EC answers the DPTF
++ * requests (battery data, adapter rating). Sending these requests to an EC
++ * that does not support them runs into a timeout, so the drivers only send
++ * them if the device has the "has_dptf" property.
++ */
++static const struct software_node ssam_node_bat_ac_dptf = {
++	.name = "ssam:01:02:01:01:01",
++	.parent = &ssam_node_root,
++	.properties = ssam_node_has_dptf,
++};
++
++static const struct software_node ssam_node_bat_main_dptf = {
++	.name = "ssam:01:02:01:01:00",
++	.parent = &ssam_node_root,
++	.properties = ssam_node_has_dptf,
+ };
+ 
+ /* Platform profile / performance-mode device without a fan. */
+@@ -95,12 +121,29 @@ static const struct software_node ssam_node_tmp_sensors = {
+ 	.parent = &ssam_node_root,
+ };
+ 
++/* Thermal sensors of the Surface Book 3 base (KIP). */
++static const struct software_node ssam_node_tmp_sensors_sb3base = {
++	.name = "ssam:01:03:02:00:02",
++	.parent = &ssam_node_hub_base,
++};
++
+ /* Fan speed function. */
+ static const struct software_node ssam_node_fan_speed = {
+ 	.name = "ssam:01:05:01:01:01",
+ 	.parent = &ssam_node_root,
+ };
+ 
++/* Fan speed functions of the Surface Book 3 base (KIP, two fans). */
++static const struct software_node ssam_node_fan_speed_sb3base_1 = {
++	.name = "ssam:01:05:02:01:01",
++	.parent = &ssam_node_hub_base,
++};
++
++static const struct software_node ssam_node_fan_speed_sb3base_2 = {
++	.name = "ssam:01:05:02:02:01",
++	.parent = &ssam_node_hub_base,
++};
++
+ /* Tablet-mode switch via KIP subsystem. */
+ static const struct software_node ssam_node_kip_tablet_switch = {
+ 	.name = "ssam:01:0e:01:00:01",
+@@ -237,10 +280,38 @@ static const struct software_node *ssam_node_group_gen5[] = {
+ static const struct software_node *ssam_node_group_sb3[] = {
+ 	&ssam_node_root,
+ 	&ssam_node_hub_base,
+-	&ssam_node_bat_ac,
+-	&ssam_node_bat_main,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
++	&ssam_node_bat_sb3base,
++	&ssam_node_tmp_perf_profile,
++	&ssam_node_tmp_sensors,
++	&ssam_node_tmp_sensors_sb3base,
++	&ssam_node_bas_dtx,
++	&ssam_node_hid_base_keyboard,
++	&ssam_node_hid_base_touchpad,
++	&ssam_node_hid_base_iid5,
++	&ssam_node_hid_base_iid6,
++	NULL,
++};
++
++/*
++ * Devices for Surface Book 3 (15"), selected by DMI: the devices of the
++ * Surface Book 3 group and the fans. The EC does not answer the fan speed
++ * request for a fan that does not exist, and the 13.5" model shares the ACPI
++ * ID, so only the model whose fans are known gets the fan nodes.
++ */
++static const struct software_node *ssam_node_group_sb3_15in[] = {
++	&ssam_node_root,
++	&ssam_node_hub_base,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
+ 	&ssam_node_bat_sb3base,
+ 	&ssam_node_tmp_perf_profile,
++	&ssam_node_tmp_sensors,
++	&ssam_node_tmp_sensors_sb3base,
++	&ssam_node_fan_speed,
++	&ssam_node_fan_speed_sb3base_1,
++	&ssam_node_fan_speed_sb3base_2,
+ 	&ssam_node_bas_dtx,
+ 	&ssam_node_hid_base_keyboard,
+ 	&ssam_node_hid_base_touchpad,
+@@ -249,7 +320,7 @@ static const struct software_node *ssam_node_group_sb3[] = {
+ 	NULL,
+ };
+ 
+-/* Devices for Surface Laptop 3 and 4. */
++/* Devices for Surface Laptop 3 (13", Intel), without DPTF. */
+ static const struct software_node *ssam_node_group_sl3[] = {
+ 	&ssam_node_root,
+ 	&ssam_node_bat_ac,
+@@ -261,11 +332,37 @@ static const struct software_node *ssam_node_group_sl3[] = {
+ 	NULL,
+ };
+ 
++/* Devices for Surface Laptop 3 (15", AMD) and 4 (15", AMD), with DPTF. */
++static const struct software_node *ssam_node_group_sl3_dptf[] = {
++	&ssam_node_root,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
++	&ssam_node_tmp_perf_profile,
++	&ssam_node_hid_main_keyboard,
++	&ssam_node_hid_main_touchpad,
++	&ssam_node_hid_main_iid5,
++	NULL,
++};
++
++/* Devices for Surface Laptop 4 (13", 15", Intel). */
++static const struct software_node *ssam_node_group_sl4[] = {
++	&ssam_node_root,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
++	&ssam_node_tmp_perf_profile,
++	&ssam_node_tmp_sensors,
++	&ssam_node_fan_speed,
++	&ssam_node_hid_main_keyboard,
++	&ssam_node_hid_main_touchpad,
++	&ssam_node_hid_main_iid5,
++	NULL,
++};
++
+ /* Devices for Surface Laptop 5. */
+ static const struct software_node *ssam_node_group_sl5[] = {
+ 	&ssam_node_root,
+-	&ssam_node_bat_ac,
+-	&ssam_node_bat_main,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
+ 	&ssam_node_tmp_perf_profile_with_fan,
+ 	&ssam_node_tmp_sensors,
+ 	&ssam_node_fan_speed,
+@@ -279,8 +376,8 @@ static const struct software_node *ssam_node_group_sl5[] = {
+ /* Devices for Surface Laptop 6. */
+ static const struct software_node *ssam_node_group_sl6[] = {
+ 	&ssam_node_root,
+-	&ssam_node_bat_ac,
+-	&ssam_node_bat_main,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
+ 	&ssam_node_tmp_perf_profile_with_fan,
+ 	&ssam_node_tmp_sensors,
+ 	&ssam_node_fan_speed,
+@@ -305,8 +402,8 @@ static const struct software_node *ssam_node_group_sl7[] = {
+ /* Devices for Surface Laptop Studio 1. */
+ static const struct software_node *ssam_node_group_sls1[] = {
+ 	&ssam_node_root,
+-	&ssam_node_bat_ac,
+-	&ssam_node_bat_main,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
+ 	&ssam_node_tmp_perf_profile,
+ 	&ssam_node_pos_tablet_switch,
+ 	&ssam_node_hid_sam_keyboard,
+@@ -321,8 +418,8 @@ static const struct software_node *ssam_node_group_sls1[] = {
+ /* Devices for Surface Laptop Studio 2. */
+ static const struct software_node *ssam_node_group_sls2[] = {
+ 	&ssam_node_root,
+-	&ssam_node_bat_ac,
+-	&ssam_node_bat_main,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
+ 	&ssam_node_tmp_perf_profile_with_fan,
+ 	&ssam_node_tmp_sensors,
+ 	&ssam_node_fan_speed,
+@@ -337,13 +434,15 @@ static const struct software_node *ssam_node_group_sls2[] = {
+ /* Devices for Surface Laptop Go. */
+ static const struct software_node *ssam_node_group_slg1[] = {
+ 	&ssam_node_root,
+-	&ssam_node_bat_ac,
+-	&ssam_node_bat_main,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
+ 	&ssam_node_tmp_perf_profile,
++	&ssam_node_tmp_sensors,
++	&ssam_node_fan_speed,
+ 	NULL,
+ };
+ 
+-/* Devices for Surface Pro 7 and Surface Pro 7+. */
++/* Devices for Surface Pro 7, without DPTF. */
+ static const struct software_node *ssam_node_group_sp7[] = {
+ 	&ssam_node_root,
+ 	&ssam_node_bat_ac,
+@@ -352,13 +451,25 @@ static const struct software_node *ssam_node_group_sp7[] = {
+ 	NULL,
+ };
+ 
++/* Devices for Surface Pro 7+, with DPTF. */
++static const struct software_node *ssam_node_group_sp7_dptf[] = {
++	&ssam_node_root,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
++	&ssam_node_tmp_perf_profile,
++	&ssam_node_tmp_sensors,
++	NULL,
++};
++
+ /* Devices for Surface Pro 8 */
+ static const struct software_node *ssam_node_group_sp8[] = {
+ 	&ssam_node_root,
+ 	&ssam_node_hub_kip,
+-	&ssam_node_bat_ac,
+-	&ssam_node_bat_main,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
+ 	&ssam_node_tmp_perf_profile,
++	&ssam_node_tmp_sensors,
++	&ssam_node_fan_speed,
+ 	&ssam_node_kip_tablet_switch,
+ 	&ssam_node_hid_kip_keyboard,
+ 	&ssam_node_hid_kip_penstash,
+@@ -369,8 +480,8 @@ static const struct software_node *ssam_node_group_sp8[] = {
+ 	NULL,
+ };
+ 
+-/* Devices for Surface Pro 9, 10 and 11 (Intel/x86) */
+-static const struct software_node *ssam_node_group_sp9[] = {
++/* Devices for Surface Pro 12 (Intel/x86), without DPTF. */
++static const struct software_node *ssam_node_group_sp12[] = {
+ 	&ssam_node_root,
+ 	&ssam_node_hub_kip,
+ 	&ssam_node_bat_ac,
+@@ -388,12 +499,31 @@ static const struct software_node *ssam_node_group_sp9[] = {
+ 	NULL,
+ };
+ 
++/* Devices for Surface Pro 9, 10 and 11 (Intel/x86) */
++static const struct software_node *ssam_node_group_sp9[] = {
++	&ssam_node_root,
++	&ssam_node_hub_kip,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
++	&ssam_node_tmp_perf_profile_with_fan,
++	&ssam_node_tmp_sensors,
++	&ssam_node_fan_speed,
++	&ssam_node_pos_tablet_switch,
++	&ssam_node_hid_kip_keyboard,
++	&ssam_node_hid_kip_penstash,
++	&ssam_node_hid_kip_touchpad,
++	&ssam_node_hid_kip_fwupd,
++	&ssam_node_hid_sam_sensors,
++	&ssam_node_hid_sam_ucm_ucsi,
++	NULL,
++};
++
+ /* Devices for Surface Pro 9 5G (ARM/QCOM) */
+ static const struct software_node *ssam_node_group_sp9_5g[] = {
+ 	&ssam_node_root,
+ 	&ssam_node_hub_kip,
+-	&ssam_node_bat_ac,
+-	&ssam_node_bat_main,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
+ 	&ssam_node_tmp_sensors,
+ 	&ssam_node_hid_kip_keyboard,
+ 	&ssam_node_hid_kip_penstash,
+@@ -408,8 +538,8 @@ static const struct software_node *ssam_node_group_sp9_5g[] = {
+ static const struct software_node *ssam_node_group_sp11[] = {
+ 	&ssam_node_root,
+ 	&ssam_node_hub_kip,
+-	&ssam_node_bat_ac,
+-	&ssam_node_bat_main,
++	&ssam_node_bat_ac_dptf,
++	&ssam_node_bat_main_dptf,
+ 	&ssam_node_tmp_perf_profile_with_fan,
+ 	&ssam_node_tmp_sensors,
+ 	&ssam_node_fan_speed,
+@@ -447,7 +577,7 @@ static const struct acpi_device_id ssam_platform_hub_acpi_match[] = {
+ 	{ "MSHW0116", (unsigned long)ssam_node_group_sp7 },
+ 
+ 	/* Surface Pro 7+ */
+-	{ "MSHW0119", (unsigned long)ssam_node_group_sp7 },
++	{ "MSHW0119", (unsigned long)ssam_node_group_sp7_dptf },
+ 
+ 	/* Surface Pro 8 */
+ 	{ "MSHW0263", (unsigned long)ssam_node_group_sp8 },
+@@ -461,6 +591,9 @@ static const struct acpi_device_id ssam_platform_hub_acpi_match[] = {
+ 	/* Surface Pro 11 */
+ 	{ "MSHW0583", (unsigned long)ssam_node_group_sp9 },
+ 
++	/* Surface Pro 12 (Intel) */
++	{ "MSHW0743", (unsigned long)ssam_node_group_sp12 },
++
+ 	/* Surface Book 2 */
+ 	{ "MSHW0107", (unsigned long)ssam_node_group_gen5 },
+ 
+@@ -477,10 +610,10 @@ static const struct acpi_device_id ssam_platform_hub_acpi_match[] = {
+ 	{ "MSHW0114", (unsigned long)ssam_node_group_sl3 },
+ 
+ 	/* Surface Laptop 3 (15", AMD) and 4 (15", AMD) */
+-	{ "MSHW0110", (unsigned long)ssam_node_group_sl3 },
++	{ "MSHW0110", (unsigned long)ssam_node_group_sl3_dptf },
+ 
+-	/* Surface Laptop 4 (13", Intel) */
+-	{ "MSHW0250", (unsigned long)ssam_node_group_sl3 },
++	/* Surface Laptop 4 (13", 15", Intel) */
++	{ "MSHW0250", (unsigned long)ssam_node_group_sl4 },
+ 
+ 	/* Surface Laptop 5 */
+ 	{ "MSHW0350", (unsigned long)ssam_node_group_sl5 },
+@@ -488,6 +621,9 @@ static const struct acpi_device_id ssam_platform_hub_acpi_match[] = {
  	/* Surface Laptop 6 */
  	{ "MSHW0530", (unsigned long)ssam_node_group_sl6 },
  
@@ -7658,11 +8238,82 @@ index d37a7e4c6..e0c07e5d8 100644
  	/* Surface Laptop Go 1 */
  	{ "MSHW0118", (unsigned long)ssam_node_group_slg1 },
  
+@@ -522,6 +658,17 @@ static const struct of_device_id ssam_platform_hub_of_match[] __maybe_unused = {
+ 	{ },
+ };
+ 
++/* Surface Book 3 (15"), see ssam_node_group_sb3_15in. */
++static const struct dmi_system_id ssam_platform_hub_sb3_15in_dmi[] = {
++	{
++		.matches = {
++			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
++			DMI_EXACT_MATCH(DMI_PRODUCT_SKU, "Surface_Book_3_1899"),
++		},
++	},
++	{ }
++};
++
+ static int ssam_platform_hub_probe(struct platform_device *pdev)
+ {
+ 	const struct software_node **nodes;
+@@ -536,6 +683,9 @@ static int ssam_platform_hub_probe(struct platform_device *pdev)
+ 			return -ENODEV;
+ 	}
+ 
++	if (nodes == ssam_node_group_sb3 && dmi_check_system(ssam_platform_hub_sb3_15in_dmi))
++		nodes = ssam_node_group_sb3_15in;
++
+ 	/*
+ 	 * As we're adding the SSAM client devices as children under this device
+ 	 * and not the SSAM controller, we need to add a device link to the
+diff --git a/drivers/platform/surface/surface_aggregator_tabletsw.c b/drivers/platform/surface/surface_aggregator_tabletsw.c
+index 35f777e9d..6c2caf3b9 100644
+--- a/drivers/platform/surface/surface_aggregator_tabletsw.c
++++ b/drivers/platform/surface/surface_aggregator_tabletsw.c
+@@ -327,7 +327,7 @@ module_param(tablet_mode_in_slate_state, bool, 0644);
+ MODULE_PARM_DESC(tablet_mode_in_slate_state, "Enable tablet mode in slate device posture, default is 'true'");
+ 
+ #define SSAM_EVENT_POS_CID_POSTURE_CHANGED	0x03
+-#define SSAM_POS_MAX_SOURCES			4
++#define SSAM_POS_MAX_SOURCES			5
+ 
+ enum ssam_pos_source_id {
+ 	SSAM_POS_SOURCE_COVER = 0x00,
+@@ -477,6 +477,8 @@ static int ssam_pos_get_sources_list(struct ssam_tablet_sw *sw, struct ssam_sour
+ {
+ 	struct ssam_request rqst;
+ 	struct ssam_response rsp;
++	u32 count;
++	size_t expected;
+ 	int status;
+ 
+ 	rqst.target_category = SSAM_SSH_TC_POS;
+@@ -501,9 +503,17 @@ static int ssam_pos_get_sources_list(struct ssam_tablet_sw *sw, struct ssam_sour
+ 		return -EPROTO;
+ 	}
+ 
+-	/* Make sure 'sources->count' matches with the response length. */
+-	if (get_unaligned_le32(&sources->count) * sizeof(__le32) + sizeof(__le32) != rsp.length) {
+-		dev_err(&sw->sdev->dev, "mismatch between number of sources and response size\n");
++	count = get_unaligned_le32(&sources->count);
++	if (count > ARRAY_SIZE(sources->id)) {
++		dev_err(&sw->sdev->dev, "too many posture sources: got %u, expected at most %zu\n",
++			count, ARRAY_SIZE(sources->id));
++		return -EPROTO;
++	}
++
++	expected = sizeof(sources->count) + count * sizeof(sources->id[0]);
++	if (rsp.length < expected) {
++		dev_err(&sw->sdev->dev, "source list response too short: got %zu bytes, expected at least %zu\n",
++			rsp.length, expected);
+ 		return -EPROTO;
+ 	}
+ 
 diff --git a/drivers/platform/surface/surface_gpe.c b/drivers/platform/surface/surface_gpe.c
-index 29b264f2a..ead858cdc 100644
+index 60c19283c..e2d4be89b 100644
 --- a/drivers/platform/surface/surface_gpe.c
 +++ b/drivers/platform/surface/surface_gpe.c
-@@ -42,6 +42,11 @@ static const struct property_entry lid_d
+@@ -42,6 +42,11 @@ static const struct property_entry lid_device_props_l4F[] = {
  	{},
  };
  
@@ -7674,10 +8325,41 @@ index 29b264f2a..ead858cdc 100644
  static const struct property_entry lid_device_props_l57[] = {
  	PROPERTY_ENTRY_U32("gpe", 0x57),
  	{},
-@@ -109,6 +114,18 @@ static const struct dmi_system_id dmi_li
+@@ -52,6 +57,14 @@ static const struct property_entry lid_device_props_l57[] = {
+  *       still fits.
+  */
+ static const struct dmi_system_id dmi_lid_device_table[] = {
++	{
++		.ident = "Surface Laptop 5",
++		.matches = {
++			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
++			DMI_EXACT_MATCH(DMI_PRODUCT_SKU, "Surface_Laptop_5_for_Business_1979"),
++		},
++		.driver_data = (void *)lid_device_props_l52,
++	},
+ 	{
+ 		.ident = "Surface Pro 4",
+ 		.matches = {
+@@ -100,6 +113,14 @@ static const struct dmi_system_id dmi_lid_device_table[] = {
+ 		},
+ 		.driver_data = (void *)lid_device_props_l4D,
+ 	},
++	{
++		.ident = "Surface Pro 7+",
++		.matches = {
++			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
++			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "Surface Pro 7+"),
++		},
++		.driver_data = (void *)lid_device_props_l4B,
++	},
+ 	{
+ 		.ident = "Surface Pro 8",
+ 		.matches = {
+@@ -108,6 +129,18 @@ static const struct dmi_system_id dmi_lid_device_table[] = {
+ 		},
  		.driver_data = (void *)lid_device_props_l4B,
  	},
- 	{
++	{
 +		/*
 +		 * We match for SKU here due to product name clash with the ARM
 +		 * version.
@@ -7689,10 +8371,297 @@ index 29b264f2a..ead858cdc 100644
 +		},
 +		.driver_data = (void *)lid_device_props_l52,
 +	},
-+	{
+ 	{
  		.ident = "Surface Book 1",
  		.matches = {
- 			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Microsoft Corporation"),
+diff --git a/drivers/platform/surface/surface_gpu_power.c b/drivers/platform/surface/surface_gpu_power.c
+new file mode 100644
+index 000000000..614f4cba1
+--- /dev/null
++++ b/drivers/platform/surface/surface_gpu_power.c
+@@ -0,0 +1,180 @@
++// SPDX-License-Identifier: GPL-2.0+
++/*
++ * Surface GPU power controller driver.
++ *
++ * Surface Laptop Studio devices with a discrete NVIDIA GPU have an ACPI
++ * "Surface IHV GPU Power Controller" device (MSHW0216). Its _DSM state
++ * defaults to inactive, and while inactive the dGPU power resource sends
++ * NVIDIA D-notify level D5 to the GPU on every power-on, i.e. after every
++ * D3cold exit. This locks the GPU at a 10 W power limit. Windows avoids this
++ * by activating the controller, which sends D1 (no restriction) instead and
++ * prevents further D5 notifications. Do the same here.
++ *
++ * Activating the controller also disables Dynamic Boost in the NVPCF
++ * parameters reported to the GPU driver, so re-enable it afterwards.
++ *
++ * Copyright (C) 2026 Danylo Dermenzhy <dvaderfun@gmail.com>
++ */
++
++#include <linux/acpi.h>
++#include <linux/kernel.h>
++#include <linux/module.h>
++#include <linux/platform_device.h>
++#include <linux/pm.h>
++#include <linux/unaligned.h>
++
++/* a99df1bb-b888-42b7-9ced-12810bfe9d90 */
++static const guid_t sgpc_dsm_guid =
++	GUID_INIT(0xa99df1bb, 0xb888, 0x42b7, 0x9c, 0xed, 0x12, 0x81, 0x0b, 0xfe, 0x9d, 0x90);
++
++#define SGPC_DSM_REVISION		0
++
++enum sgpc_dsm_fn {
++	SGPC_DSM_FN_SET_BOOST		= 0x01,
++	SGPC_DSM_FN_GET_SPEC		= 0x05,
++	SGPC_DSM_FN_SET_STATE		= 0x07,
++};
++
++enum sgpc_state {
++	SGPC_STATE_INACTIVE		= 0,
++	SGPC_STATE_ACTIVE		= 1,
++};
++
++static void sgpc_log_spec(struct device *dev)
++{
++	acpi_handle handle = ACPI_HANDLE(dev);
++	union acpi_object *result;
++	const u8 *buf;
++
++	result = acpi_evaluate_dsm_typed(handle, &sgpc_dsm_guid, SGPC_DSM_REVISION,
++					 SGPC_DSM_FN_GET_SPEC, NULL, ACPI_TYPE_BUFFER);
++	if (!result) {
++		dev_warn(dev, "failed to get GPU power specification\n");
++		return;
++	}
++
++	if (result->buffer.length < 4 * sizeof(u32)) {
++		dev_warn(dev, "unexpected GPU power specification length: %u\n",
++			 result->buffer.length);
++		goto out;
++	}
++
++	/* Layout: AC rated, AC max, DC rated, DC max; in watts. */
++	buf = result->buffer.pointer;
++	dev_info(dev, "GPU power specification: AC %u W (max %u W), DC %u W (max %u W)\n",
++		 get_unaligned_le32(buf), get_unaligned_le32(buf + 4),
++		 get_unaligned_le32(buf + 8), get_unaligned_le32(buf + 12));
++out:
++	ACPI_FREE(result);
++}
++
++static int sgpc_dsm_set(struct device *dev, enum sgpc_dsm_fn fn, u64 value)
++{
++	acpi_handle handle = ACPI_HANDLE(dev);
++	union acpi_object *result;
++	union acpi_object param;
++	int status = 0;
++
++	param.type = ACPI_TYPE_INTEGER;
++	param.integer.value = value;
++
++	result = acpi_evaluate_dsm_typed(handle, &sgpc_dsm_guid, SGPC_DSM_REVISION,
++					 fn, &param, ACPI_TYPE_INTEGER);
++	if (!result)
++		return -EIO;
++
++	if (result->integer.value != 0)
++		status = -EIO;
++
++	ACPI_FREE(result);
++	return status;
++}
++
++static int sgpc_set_state(struct device *dev, enum sgpc_state state)
++{
++	int status;
++
++	status = sgpc_dsm_set(dev, SGPC_DSM_FN_SET_STATE, state);
++	if (status)
++		dev_err(dev, "failed to set controller state to %d\n", state);
++
++	return status;
++}
++
++static int sgpc_activate(struct device *dev)
++{
++	acpi_handle handle = ACPI_HANDLE(dev);
++	int status;
++
++	status = sgpc_set_state(dev, SGPC_STATE_ACTIVE);
++	if (status)
++		return status;
++
++	/* Boost control only takes effect while the controller is active. */
++	if (acpi_check_dsm(handle, &sgpc_dsm_guid, SGPC_DSM_REVISION,
++			   BIT(SGPC_DSM_FN_SET_BOOST)) &&
++	    sgpc_dsm_set(dev, SGPC_DSM_FN_SET_BOOST, 1))
++		dev_warn(dev, "failed to enable Dynamic Boost\n");
++
++	return 0;
++}
++
++static int surface_gpu_power_probe(struct platform_device *pdev)
++{
++	acpi_handle handle = ACPI_HANDLE(&pdev->dev);
++	int status;
++
++	if (!acpi_check_dsm(handle, &sgpc_dsm_guid, SGPC_DSM_REVISION,
++			    BIT(SGPC_DSM_FN_SET_STATE)))
++		return -ENODEV;
++
++	if (acpi_check_dsm(handle, &sgpc_dsm_guid, SGPC_DSM_REVISION,
++			   BIT(SGPC_DSM_FN_GET_SPEC)))
++		sgpc_log_spec(&pdev->dev);
++
++	status = sgpc_activate(&pdev->dev);
++	if (status)
++		return status;
++
++	dev_dbg(&pdev->dev, "GPU power controller activated\n");
++	return 0;
++}
++
++static void surface_gpu_power_remove(struct platform_device *pdev)
++{
++	/* Restore the firmware default. Note: This re-applies the 10 W limit. */
++	sgpc_set_state(&pdev->dev, SGPC_STATE_INACTIVE);
++}
++
++static int surface_gpu_power_resume(struct device *dev)
++{
++	/*
++	 * The state is kept in ACPI namespace and survives s2idle, but make
++	 * sure it is still active in case firmware re-initialized it.
++	 */
++	return sgpc_activate(dev);
++}
++
++static DEFINE_SIMPLE_DEV_PM_OPS(surface_gpu_power_pm_ops, NULL, surface_gpu_power_resume);
++
++static const struct acpi_device_id surface_gpu_power_acpi_match[] = {
++	{ "MSHW0216", 0 },
++	{ },
++};
++MODULE_DEVICE_TABLE(acpi, surface_gpu_power_acpi_match);
++
++static struct platform_driver surface_gpu_power_driver = {
++	.probe = surface_gpu_power_probe,
++	.remove = surface_gpu_power_remove,
++	.driver = {
++		.name = "surface_gpu_power",
++		.acpi_match_table = surface_gpu_power_acpi_match,
++		.pm = pm_sleep_ptr(&surface_gpu_power_pm_ops),
++		.probe_type = PROBE_PREFER_ASYNCHRONOUS,
++	},
++};
++module_platform_driver(surface_gpu_power_driver);
++
++MODULE_AUTHOR("Danylo Dermenzhy <dvaderfun@gmail.com>");
++MODULE_DESCRIPTION("GPU Power Controller Driver for Surface Laptop Studio Devices");
++MODULE_LICENSE("GPL");
+diff --git a/drivers/platform/surface/surface_platform_profile.c b/drivers/platform/surface/surface_platform_profile.c
+index 52c574472..887cf2aeb 100644
+--- a/drivers/platform/surface/surface_platform_profile.c
++++ b/drivers/platform/surface/surface_platform_profile.c
+@@ -32,6 +32,11 @@ enum ssam_fan_profile {
+ 	SSAM_FAN_PROFILE_BEST_PERFORMANCE   = 4,
+ };
+ 
++enum ssam_fan_state {
++	SSAM_FAN_STATE_NORMAL  = 1,
++	SSAM_FAN_STATE_STANDBY = 2,
++};
++
+ struct ssam_tmp_profile_info {
+ 	__le32 profile;
+ 	__le16 unknown1;
+@@ -61,6 +66,13 @@ SSAM_DEFINE_SYNC_REQUEST_W(__ssam_fan_profile_set, u8, {
+ 	.instance_id = 0x01,
+ });
+ 
++SSAM_DEFINE_SYNC_REQUEST_W(__ssam_fan_state_set, u8, {
++	.target_category = SSAM_SSH_TC_FAN,
++	.target_id = SSAM_SSH_TID_SAM,
++	.command_id = 0x0f,
++	.instance_id = 0x01,
++});
++
+ static int ssam_tmp_profile_get(struct ssam_device *sdev, enum ssam_tmp_profile *p)
+ {
+ 	struct ssam_tmp_profile_info info;
+@@ -88,6 +100,13 @@ static int ssam_fan_profile_set(struct ssam_device *sdev, enum ssam_fan_profile
+ 	return ssam_retry(__ssam_fan_profile_set, sdev->ctrl, &profile);
+ }
+ 
++static int ssam_fan_state_set(struct ssam_device *sdev, enum ssam_fan_state s)
++{
++	const u8 state = s;
++
++	return ssam_retry(__ssam_fan_state_set, sdev->ctrl, &state);
++}
++
+ static int convert_ssam_tmp_to_profile(struct ssam_device *sdev, enum ssam_tmp_profile p)
+ {
+ 	switch (p) {
+@@ -236,6 +255,49 @@ static int surface_platform_profile_probe(struct ssam_device *sdev)
+ 	return PTR_ERR_OR_ZERO(tpd->ppdev);
+ }
+ 
++#ifdef CONFIG_PM_SLEEP
++
++static int surface_platform_profile_pm_prepare(struct device *dev)
++{
++	struct ssam_platform_profile_device *tpd;
++	int status = 0;
++
++	tpd = dev_get_drvdata(dev);
++
++	if (tpd->has_fan) {
++		status = ssam_fan_state_set(tpd->sdev, SSAM_FAN_STATE_STANDBY);
++		if (status)
++			dev_err(&tpd->sdev->dev, "pm: fan standby notification failed");
++	}
++
++	return status;
++}
++
++static void surface_platform_profile_pm_complete(struct device *dev)
++{
++	struct ssam_platform_profile_device *tpd;
++	int status;
++
++	tpd = dev_get_drvdata(dev);
++
++	if (tpd->has_fan) {
++		status = ssam_fan_state_set(tpd->sdev, SSAM_FAN_STATE_NORMAL);
++		if (status)
++			dev_err(&tpd->sdev->dev, "pm: fan resume notification failed");
++	}
++}
++
++static const struct dev_pm_ops surface_platform_profile_pm_ops = {
++	.prepare  = surface_platform_profile_pm_prepare,
++	.complete = surface_platform_profile_pm_complete,
++};
++
++#else /* CONFIG_PM_SLEEP */
++
++static const struct dev_pm_ops surface_platform_profile_pm_ops = { };
++
++#endif /* CONFIG_PM_SLEEP */
++
+ static const struct ssam_device_id ssam_platform_profile_match[] = {
+ 	{ SSAM_SDEV(TMP, SAM, 0x00, 0x01) },
+ 	{ },
+@@ -247,6 +309,7 @@ static struct ssam_device_driver surface_platform_profile = {
+ 	.match_table = ssam_platform_profile_match,
+ 	.driver = {
+ 		.name = "surface_platform_profile",
++		.pm = &surface_platform_profile_pm_ops,
+ 		.probe_type = PROBE_PREFER_ASYNCHRONOUS,
+ 	},
+ };
 diff --git a/drivers/platform/surface/surfacebook1_dgpu_switch.c b/drivers/platform/surface/surfacebook1_dgpu_switch.c
 new file mode 100644
 index 000000000..68db23773
@@ -7839,7 +8808,7 @@ diff --git a/drivers/platform/surface/surfacepro3_button.c b/drivers/platform/su
 index b38aa0100..add5d003b 100644
 --- a/drivers/platform/surface/surfacepro3_button.c
 +++ b/drivers/platform/surface/surfacepro3_button.c
-@@ -148,37 +148,18 @@ static int surface_button_resume(struct
+@@ -148,37 +148,18 @@ static int surface_button_resume(struct device *dev)
  /*
   * Surface Pro 4 and Surface Book 2 / Surface Pro 2017 use the same device
   * ID (MSHW0040) for the power/volume buttons. Make sure this is the right
@@ -7883,49 +8852,8 @@ index b38aa0100..add5d003b 100644
  }
  
  
-diff --git a/drivers/platform/x86/intel/int3472/discrete.c b/drivers/platform/x86/intel/int3472/discrete.c
-index 6c729fcfc..8f17a262b 100644
---- a/drivers/platform/x86/intel/int3472/discrete.c
-+++ b/drivers/platform/x86/intel/int3472/discrete.c
-@@ -276,6 +276,10 @@ static void int3472_get_con_id_and_polar
- 		/* Setups using a handshake pin need 25 ms enable delay */
- 		*enable_time_us = 25 * USEC_PER_MSEC;
- 		break;
-+	case 0x08:  /* Surface Pro 9 - additional power rail */
-+		*con_id = "pwr1";
-+		*gpio_flags = GPIO_ACTIVE_HIGH;
-+		break;
- 	default:
- 		*con_id = "unknown";
- 		*gpio_flags = GPIO_ACTIVE_HIGH;
-@@ -384,6 +388,7 @@ static int skl_int3472_handle_gpio_resou
- 	case INT3472_GPIO_TYPE_POWER_ENABLE:
- 	case INT3472_GPIO_TYPE_DOVDD:
- 	case INT3472_GPIO_TYPE_HANDSHAKE:
-+	case 0x08:  /* Surface Pro 9 power rail */
- 		gpio = skl_int3472_gpiod_get_from_temp_lookup(int3472, agpio, con_id, gpio_flags);
- 		if (IS_ERR(gpio)) {
- 			ret = PTR_ERR(gpio);
-@@ -416,6 +421,17 @@ static int skl_int3472_handle_gpio_resou
- 				err_msg = "Failed to register regulator\n";
- 
- 			break;
-+		case 0x08:  /* Surface Pro 9 - treat as power*/
-+		    dev_info(int3472->dev, "GPIO type 0x%02x detected on pin 0x%02x\n", type, agpio->pin_table[0]);
-+		    dev_info(int3472->dev, "  con_id=%s, flags=0x%lx\n", con_id, gpio_flags);
-+		    ret = skl_int3472_register_regulator(int3472, gpio,
-+			 GPIO_REGULATOR_ENABLE_TIME,
-+			 con_id, NULL);
-+		    dev_info(int3472->dev, "  register_regulator returned: %d\n", ret);
-+		    if (ret) {
-+			dev_err(int3472->dev, "Failed to register type 0x%02x: %d\n", type, ret);
-+		    }
-+		    break;
- 		default: /* Never reached */
- 			ret = -EINVAL;
- 			break;
 diff --git a/drivers/platform/x86/intel/int3472/tps68470.c b/drivers/platform/x86/intel/int3472/tps68470.c
-index a77ed32ab..e9b3a8a56 100644
+index 14f5ff925..77de19416 100644
 --- a/drivers/platform/x86/intel/int3472/tps68470.c
 +++ b/drivers/platform/x86/intel/int3472/tps68470.c
 @@ -17,7 +17,7 @@
@@ -7937,7 +8865,7 @@ index a77ed32ab..e9b3a8a56 100644
  
  static const struct mfd_cell tps68470_cros[] = {
  	{ .name = "tps68470-gpio" },
-@@ -46,6 +46,13 @@ static int tps68470_chip_init(struct dev
+@@ -46,6 +46,13 @@ static int tps68470_chip_init(struct device *dev, struct regmap *regmap)
  		return ret;
  	}
  
@@ -7951,23 +8879,430 @@ index a77ed32ab..e9b3a8a56 100644
  	dev_info(dev, "TPS68470 REVID: 0x%02x\n", version);
  
  	return 0;
-@@ -196,8 +203,9 @@ static int skl_int3472_tps68470_probe(st
- 		cells[1].name = "tps68470-regulator";
- 		cells[1].platform_data = (void *)board_data->tps68470_regulator_pdata;
- 		cells[1].pdata_size = sizeof(struct tps68470_regulator_platform_data);
--		cells[2].name = "tps68470-gpio";
--		cells[2].swnode = board_data->tps68470_gpio_swnode;
-+		cells[2].name = "tps68470-led";
-+		cells[3].name = "tps68470-gpio";
-+		cells[3].swnode = board_data->tps68470_gpio_swnode;
+@@ -218,8 +225,9 @@ static int skl_int3472_tps68470_probe(struct i2c_client *client)
+ 	cells[1].name = "tps68470-regulator";
+ 	cells[1].platform_data = (void *)board_data->tps68470_regulator_pdata;
+ 	cells[1].pdata_size = sizeof(struct tps68470_regulator_platform_data);
+-	cells[2].name = "tps68470-gpio";
+-	cells[2].swnode = board_data->tps68470_gpio_swnode;
++	cells[2].name = "tps68470-led";
++	cells[3].name = "tps68470-gpio";
++	cells[3].swnode = board_data->tps68470_gpio_swnode;
  
- 		for (i = 0; i < board_data->n_gpiod_lookups; i++)
- 			gpiod_add_lookup_table(board_data->tps68470_gpio_lookup_tables[i]);
+ 	for (i = 0; i < board_data->n_gpiod_lookups; i++)
+ 		gpiod_add_lookup_table(board_data->tps68470_gpio_lookup_tables[i]);
+diff --git a/drivers/power/supply/surface_battery.c b/drivers/power/supply/surface_battery.c
+index dac19932c..3de02532b 100644
+--- a/drivers/power/supply/surface_battery.c
++++ b/drivers/power/supply/surface_battery.c
+@@ -12,6 +12,7 @@
+ #include <linux/module.h>
+ #include <linux/mutex.h>
+ #include <linux/power_supply.h>
++#include <linux/property.h>
+ #include <linux/sysfs.h>
+ #include <linux/types.h>
+ #include <linux/workqueue.h>
+@@ -81,6 +82,27 @@ struct spwr_bst {
+ 
+ static_assert(sizeof(struct spwr_bst) == 16);
+ 
++/*
++ * Battery data for platform power management (DPTF), command 0x53. The EC
++ * also sends it as an event when the power source changes. The names of the
++ * DPTF objects (PMAX, PBSS, RBHF, VBNL, PROP) are those used by
++ * drivers/acpi/dptf/dptf_power.c.
++ */
++struct spwr_dptf {
++	u8 version;
++	__le32 max_platform_power;	/* mW, peak power the battery can deliver (PMAX) */
++	__le32 max_steady_state_power;	/* mW, sustained battery power (PBSS) */
++	__le16 high_freq_impedance;	/* mOhm (RBHF) */
++	__le16 no_load_voltage;		/* mV (VBNL) */
++	__le32 available_input_power;	/* mW, power available from all sources */
++	__le32 rest_of_platform_power;	/* mW (PROP) */
++} __packed;
++
++static_assert(sizeof(struct spwr_dptf) == 21);
++
++/* The only DPTF data version seen on devices so far (Surface Book 3). */
++#define SPWR_DPTF_VERSION		1
++
+ #define SPWR_BIX_REVISION		0
+ #define SPWR_BATTERY_VALUE_UNKNOWN	0xffffffff
+ 
+@@ -102,6 +124,12 @@ SSAM_DEFINE_SYNC_REQUEST_CL_R(ssam_bat_get_bst, struct spwr_bst, {
+ 	.command_id      = 0x03,
+ });
+ 
++/* Get battery data for platform power management (DPTF). */
++SSAM_DEFINE_SYNC_REQUEST_CL_R(ssam_bat_get_dptf, struct spwr_dptf, {
++	.target_category = SSAM_SSH_TC_BAT,
++	.command_id      = 0x53,
++});
++
+ /* Set battery trip point (_BTP). */
+ SSAM_DEFINE_SYNC_REQUEST_CL_W(ssam_bat_set_btp, __le32, {
+ 	.target_category = SSAM_SSH_TC_BAT,
+@@ -134,6 +162,10 @@ struct spwr_battery_device {
+ 	struct spwr_bix bix;
+ 	struct spwr_bst bst;
+ 	u32 alarm;
++
++	bool has_dptf;		/* the device supports the DPTF request (device property) */
++	bool dptf_version_warned;
++	struct spwr_dptf dptf;
+ };
+ 
+ 
+@@ -196,6 +228,55 @@ static int spwr_battery_load_bst(struct spwr_battery_device *bat)
+ 	return ssam_retry(ssam_bat_get_bst, bat->sdev, &bat->bst);
+ }
+ 
++static void spwr_battery_check_dptf_version(struct spwr_battery_device *bat)
++{
++	lockdep_assert_held(&bat->lock);
++
++	if (bat->dptf.version == SPWR_DPTF_VERSION || bat->dptf_version_warned)
++		return;
++
++	bat->dptf_version_warned = true;
++	dev_warn(&bat->sdev->dev, "unexpected DPTF data version %u, the values may be wrong\n",
++		 bat->dptf.version);
++}
++
++static int spwr_battery_load_dptf_unlocked(struct spwr_battery_device *bat)
++{
++	struct spwr_dptf dptf;
++	int status;
++
++	lockdep_assert_held(&bat->lock);
++
++	/*
++	 * A short response is copied before its length is checked, so receive
++	 * into a local buffer to keep the last complete data on failure.
++	 */
++	status = ssam_retry(ssam_bat_get_dptf, bat->sdev, &dptf);
++	if (status)
++		return status;
++
++	bat->dptf = dptf;
++	spwr_battery_check_dptf_version(bat);
++
++	return 0;
++}
++
++/* Reload the DPTF data, which can go stale while the driver is not notified. */
++static void spwr_battery_reload_dptf(struct spwr_battery_device *bat)
++{
++	int status;
++
++	if (!bat->has_dptf)
++		return;
++
++	mutex_lock(&bat->lock);
++	status = spwr_battery_load_dptf_unlocked(bat);
++	mutex_unlock(&bat->lock);
++
++	if (status)
++		dev_warn(&bat->sdev->dev, "failed to update DPTF data: %d\n", status);
++}
++
+ static int spwr_battery_set_alarm_unlocked(struct spwr_battery_device *bat, u32 value)
+ {
+ 	__le32 value_le = cpu_to_le32(value);
+@@ -340,6 +421,23 @@ static int spwr_battery_recheck_status(struct spwr_battery_device *bat)
+ 	return status;
+ }
+ 
++static int spwr_battery_update_dptf(struct spwr_battery_device *bat, const struct ssam_event *event)
++{
++	if (!bat->has_dptf)
++		return 0;
++
++	if (event->length < sizeof(bat->dptf))
++		return -EPROTO;
++
++	mutex_lock(&bat->lock);
++	memcpy(&bat->dptf, event->data, sizeof(bat->dptf));
++	spwr_battery_check_dptf_version(bat);
++	mutex_unlock(&bat->lock);
++
++	power_supply_changed(bat->psy);
++	return 0;
++}
++
+ static u32 spwr_notify_bat(struct ssam_event_notifier *nf, const struct ssam_event *event)
+ {
+ 	struct spwr_battery_device *bat = container_of(nf, struct spwr_battery_device, notif);
+@@ -376,10 +474,7 @@ static u32 spwr_notify_bat(struct ssam_event_notifier *nf, const struct ssam_eve
+ 		break;
+ 
+ 	case SAM_EVENT_CID_BAT_DPTF:
+-		/*
+-		 * TODO: Implement support for DPTF event.
+-		 */
+-		status = 0;
++		status = spwr_battery_update_dptf(bat, event);
+ 		break;
+ 
+ 	default:
+@@ -397,6 +492,9 @@ static void spwr_battery_update_bst_workfn(struct work_struct *work)
+ 
+ 	bat = container_of(dwork, struct spwr_battery_device, update_work);
+ 
++	/* The EC does not send the DPTF event for every power source change. */
++	spwr_battery_reload_dptf(bat);
++
+ 	status = spwr_battery_update_bst(bat, false);
+ 	if (status) {
+ 		dev_err(&bat->sdev->dev, "failed to update battery state: %d\n", status);
+@@ -713,7 +811,64 @@ static struct attribute *spwr_battery_attrs[] = {
+ 	&dev_attr_alarm.attr,
+ 	NULL,
+ };
+-ATTRIBUTE_GROUPS(spwr_battery);
++
++static const struct attribute_group spwr_battery_group = {
++	.attrs = spwr_battery_attrs,
++};
++
++/* -- DPTF attributes. ------------------------------------------------------ */
++
++#define SPWR_DPTF_SHOW(_name, _field, _get)						\
++static ssize_t _name##_show(struct device *dev, struct device_attribute *attr, char *buf)	\
++{											\
++	struct spwr_battery_device *bat = power_supply_get_drvdata(dev_to_psy(dev));	\
++	u32 value;									\
++											\
++	mutex_lock(&bat->lock);								\
++	value = _get(&bat->dptf._field);						\
++	mutex_unlock(&bat->lock);							\
++											\
++	return sysfs_emit(buf, "%u\n", value);						\
++}											\
++static DEVICE_ATTR_RO(_name)
++
++SPWR_DPTF_SHOW(max_platform_power_mw, max_platform_power, get_unaligned_le32);
++SPWR_DPTF_SHOW(max_steady_state_power_mw, max_steady_state_power, get_unaligned_le32);
++SPWR_DPTF_SHOW(high_freq_impedance_mohm, high_freq_impedance, get_unaligned_le16);
++SPWR_DPTF_SHOW(no_load_voltage_mv, no_load_voltage, get_unaligned_le16);
++SPWR_DPTF_SHOW(available_input_power_mw, available_input_power, get_unaligned_le32);
++SPWR_DPTF_SHOW(rest_of_platform_power_mw, rest_of_platform_power, get_unaligned_le32);
++
++static struct attribute *spwr_dptf_attrs[] = {
++	&dev_attr_max_platform_power_mw.attr,
++	&dev_attr_max_steady_state_power_mw.attr,
++	&dev_attr_high_freq_impedance_mohm.attr,
++	&dev_attr_no_load_voltage_mv.attr,
++	&dev_attr_available_input_power_mw.attr,
++	&dev_attr_rest_of_platform_power_mw.attr,
++	NULL,
++};
++
++static bool spwr_dptf_group_visible(struct kobject *kobj)
++{
++	struct spwr_battery_device *bat = power_supply_get_drvdata(dev_to_psy(kobj_to_dev(kobj)));
++
++	return bat->has_dptf;
++}
++
++DEFINE_SIMPLE_SYSFS_GROUP_VISIBLE(spwr_dptf);
++
++static const struct attribute_group spwr_dptf_group = {
++	.name = "dptf",
++	.attrs = spwr_dptf_attrs,
++	.is_visible = SYSFS_GROUP_VISIBLE(spwr_dptf),
++};
++
++static const struct attribute_group *spwr_battery_groups[] = {
++	&spwr_battery_group,
++	&spwr_dptf_group,
++	NULL,
++};
+ 
+ 
+ /* -- Device setup. --------------------------------------------------------- */
+@@ -755,6 +910,12 @@ static int spwr_battery_register(struct spwr_battery_device *bat)
+ 	if ((le32_to_cpu(sta) & SAM_BATTERY_STA_OK) != SAM_BATTERY_STA_OK)
+ 		return -ENODEV;
+ 
++	/*
++	 * The EC does not answer the DPTF request if it does not support it,
++	 * so only send it if the device is marked as supporting it.
++	 */
++	bat->has_dptf = device_property_read_bool(&bat->sdev->dev, "has_dptf");
++
+ 	/* Satisfy lockdep although we are in an exclusive context here. */
+ 	mutex_lock(&bat->lock);
+ 
+@@ -764,6 +925,14 @@ static int spwr_battery_register(struct spwr_battery_device *bat)
+ 		return status;
+ 	}
+ 
++	if (bat->has_dptf) {
++		status = spwr_battery_load_dptf_unlocked(bat);
++		if (status) {
++			dev_warn(&bat->sdev->dev, "failed to load DPTF data: %d\n", status);
++			bat->has_dptf = false;
++		}
++	}
++
+ 	if (spwr_battery_present(bat)) {
+ 		u32 cap_warn = get_unaligned_le32(&bat->bix.design_cap_warn);
+ 
+@@ -810,7 +979,12 @@ static int spwr_battery_register(struct spwr_battery_device *bat)
+ 
+ static int __maybe_unused surface_battery_resume(struct device *dev)
+ {
+-	return spwr_battery_recheck_full(dev_get_drvdata(dev));
++	struct spwr_battery_device *bat = dev_get_drvdata(dev);
++
++	/* The power source can have changed while suspended. */
++	spwr_battery_reload_dptf(bat);
++
++	return spwr_battery_recheck_full(bat);
+ }
+ static SIMPLE_DEV_PM_OPS(surface_battery_pm_ops, NULL, surface_battery_resume);
+ 
+diff --git a/drivers/power/supply/surface_charger.c b/drivers/power/supply/surface_charger.c
+index e8e790f65..944ce4524 100644
+--- a/drivers/power/supply/surface_charger.c
++++ b/drivers/power/supply/surface_charger.c
+@@ -11,6 +11,8 @@
+ #include <linux/module.h>
+ #include <linux/mutex.h>
+ #include <linux/power_supply.h>
++#include <linux/property.h>
++#include <linux/sysfs.h>
+ #include <linux/types.h>
+ 
+ #include <linux/surface_aggregator/device.h>
+@@ -40,6 +42,19 @@ SSAM_DEFINE_SYNC_REQUEST_CL_R(ssam_bat_get_psrc, __le32, {
+ });
+ 
+ 
++/* Get the power rating of the connected adapter (DPTF ARTG), in mW. */
++SSAM_DEFINE_SYNC_REQUEST_CL_R(ssam_bat_get_artg, __le32, {
++	.target_category = SSAM_SSH_TC_BAT,
++	.command_id      = 0x0f,
++});
++
++/*
++ * ARTG value the EC returns when it has no value to give (seen for a battery
++ * instance that does not exist). Without an adapter the Surface Book 3
++ * reports 0.
++ */
++#define SPWR_AC_ARTG_UNKNOWN		0x80000000
++
+ /* -- Device structures. ---------------------------------------------------- */
+ 
+ struct spwr_psy_properties {
+@@ -59,6 +74,7 @@ struct spwr_ac_device {
+ 	struct mutex lock;  /* Guards access to state below. */
+ 
+ 	__le32 state;
++	bool has_artg;	/* the device supports the ARTG request (property and probe) */
+ };
+ 
+ 
+@@ -145,8 +161,9 @@ static int spwr_ac_get_property(struct power_supply *psy, enum power_supply_prop
+ 	mutex_lock(&ac->lock);
+ 
+ 	status = spwr_ac_update_unlocked(ac);
+-	if (status)
++	if (status < 0)
+ 		goto out;
++	status = 0;
+ 
+ 	switch (psp) {
+ 	case POWER_SUPPLY_PROP_ONLINE:
+@@ -164,6 +181,50 @@ out:
+ }
+ 
+ 
++/* -- DPTF attributes. ------------------------------------------------------ */
++
++static ssize_t adapter_rating_mw_show(struct device *dev, struct device_attribute *attr, char *buf)
++{
++	struct spwr_ac_device *ac = power_supply_get_drvdata(dev_to_psy(dev));
++	__le32 artg;
++	int status;
++
++	status = ssam_retry(ssam_bat_get_artg, ac->sdev, &artg);
++	if (status)
++		return status;
++
++	if (le32_to_cpu(artg) == SPWR_AC_ARTG_UNKNOWN)
++		return -ENODATA;
++
++	return sysfs_emit(buf, "%u\n", le32_to_cpu(artg));
++}
++static DEVICE_ATTR_RO(adapter_rating_mw);
++
++static struct attribute *spwr_ac_dptf_attrs[] = {
++	&dev_attr_adapter_rating_mw.attr,
++	NULL,
++};
++
++static bool spwr_ac_dptf_group_visible(struct kobject *kobj)
++{
++	struct spwr_ac_device *ac = power_supply_get_drvdata(dev_to_psy(kobj_to_dev(kobj)));
++
++	return ac->has_artg;
++}
++
++DEFINE_SIMPLE_SYSFS_GROUP_VISIBLE(spwr_ac_dptf);
++
++static const struct attribute_group spwr_ac_dptf_group = {
++	.name = "dptf",
++	.attrs = spwr_ac_dptf_attrs,
++	.is_visible = SYSFS_GROUP_VISIBLE(spwr_ac_dptf),
++};
++
++static const struct attribute_group *spwr_ac_groups[] = {
++	&spwr_ac_dptf_group,
++	NULL,
++};
++
+ /* -- Device setup. --------------------------------------------------------- */
+ 
+ static char *battery_supplied_to[] = {
+@@ -197,6 +258,7 @@ static void spwr_ac_init(struct spwr_ac_device *ac, struct ssam_device *sdev,
+ static int spwr_ac_register(struct spwr_ac_device *ac)
+ {
+ 	struct power_supply_config psy_cfg = {};
++	__le32 artg;
+ 	__le32 sta;
+ 	int status;
+ 
+@@ -208,7 +270,21 @@ static int spwr_ac_register(struct spwr_ac_device *ac)
+ 	if ((le32_to_cpu(sta) & SAM_BATTERY_STA_OK) != SAM_BATTERY_STA_OK)
+ 		return -ENODEV;
+ 
++	/*
++	 * An EC that does not support the ARTG request does not answer it, so
++	 * only send it on devices marked as supporting it. Create the attribute
++	 * only if the request succeeds here.
++	 */
++	if (device_property_read_bool(&ac->sdev->dev, "has_dptf")) {
++		status = ssam_retry(ssam_bat_get_artg, ac->sdev, &artg);
++		if (status)
++			dev_warn(&ac->sdev->dev, "failed to read adapter rating: %d\n", status);
++		else
++			ac->has_artg = true;
++	}
++
+ 	psy_cfg.drv_data = ac;
++	psy_cfg.attr_grp = spwr_ac_groups;
+ 	psy_cfg.supplied_to = battery_supplied_to;
+ 	psy_cfg.num_supplicants = ARRAY_SIZE(battery_supplied_to);
+ 
 diff --git a/drivers/rtc/Kconfig b/drivers/rtc/Kconfig
-index 8cc27891b..0aafb9ce8 100644
+index e06f1e32c..686d3c16e 100644
 --- a/drivers/rtc/Kconfig
 +++ b/drivers/rtc/Kconfig
-@@ -1425,6 +1425,13 @@ config RTC_DRV_NTXEC
+@@ -1451,6 +1451,13 @@ config RTC_DRV_NTXEC
  	  embedded controller found in certain e-book readers designed by the
  	  original design manufacturer Netronix.
  
@@ -7982,10 +9317,10 @@ index 8cc27891b..0aafb9ce8 100644
  
  config RTC_DRV_ASM9260
 diff --git a/drivers/rtc/Makefile b/drivers/rtc/Makefile
-index 0347645b0..34f2cacd0 100644
+index 46f1a0fc2..f86e827c1 100644
 --- a/drivers/rtc/Makefile
 +++ b/drivers/rtc/Makefile
-@@ -185,6 +185,7 @@ obj-$(CONFIG_RTC_DRV_SUN4V)	+= rtc-sun4v
+@@ -186,6 +186,7 @@ obj-$(CONFIG_RTC_DRV_SUN4V)	+= rtc-sun4v.o
  obj-$(CONFIG_RTC_DRV_SUN6I)	+= rtc-sun6i.o
  obj-$(CONFIG_RTC_DRV_SUNPLUS)	+= rtc-sunplus.o
  obj-$(CONFIG_RTC_DRV_SUNXI)	+= rtc-sunxi.o
@@ -8129,10 +9464,10 @@ index 000000000..f6c17c4e9
 +MODULE_DESCRIPTION("RTC driver for Surface System Aggregator Module");
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/usb/core/quirks.c b/drivers/usb/core/quirks.c
-index b5b577f0b..303e2c526 100644
+index 90a791268..1a72a09e3 100644
 --- a/drivers/usb/core/quirks.c
 +++ b/drivers/usb/core/quirks.c
-@@ -232,6 +232,9 @@ static const struct usb_device_id usb_qu
+@@ -241,6 +241,9 @@ static const struct usb_device_id usb_quirk_list[] = {
  	/* Microsoft Surface Dock Ethernet (RTL8153 GigE) */
  	{ USB_DEVICE(0x045e, 0x07c6), .driver_info = USB_QUIRK_NO_LPM },
  
@@ -8164,10 +9499,10 @@ index 7807fa329..2d2abb25b 100644
 +
  #endif /* __LINUX_MFD_TPS68470_H */
 diff --git a/include/linux/pci.h b/include/linux/pci.h
-index 5ffcf5ce8..7e69ad916 100644
+index 4c1b1e557..f1cceeaf3 100644
 --- a/include/linux/pci.h
 +++ b/include/linux/pci.h
-@@ -515,6 +515,7 @@ struct pci_dev {
+@@ -517,6 +517,7 @@ struct pci_dev {
  	unsigned int	rom_bar_overlap:1;	/* ROM BAR disable broken */
  	unsigned int	rom_attr_enabled:1;	/* Display of ROM attribute enabled? */
  	unsigned int	non_mappable_bars:1;	/* BARs can't be mapped by CPU or peers */
@@ -8175,8 +9510,29 @@ index 5ffcf5ce8..7e69ad916 100644
  	pci_dev_flags_t dev_flags;
  	atomic_t	enable_cnt;	/* pci_enable_device has been called */
  
+diff --git a/include/linux/surface_aggregator/serial_hub.h b/include/linux/surface_aggregator/serial_hub.h
+index d8dbef6b7..47663a78d 100644
+--- a/include/linux/surface_aggregator/serial_hub.h
++++ b/include/linux/surface_aggregator/serial_hub.h
+@@ -199,7 +199,7 @@ static inline u16 ssh_crc(const u8 *buf, size_t len)
+  * exception of zero, which is not an event ID. Thus, this is also the
+  * absolute maximum number of event handlers that can be registered.
+  */
+-#define SSH_NUM_EVENTS		38
++#define SSH_NUM_EVENTS		39
+ 
+ /*
+  * SSH_NUM_TARGETS - The number of communication targets used in the protocol.
+@@ -345,6 +345,7 @@ enum ssam_ssh_tc {
+ 	SSAM_SSH_TC_ACC1 = 0x24,
+ 	SSAM_SSH_TC_SHB  = 0x25,
+ 	SSAM_SSH_TC_POS  = 0x26,  /* For obtaining Laptop Studio screen position. */
++	SSAM_SSH_TC_FPR  = 0x27,  /* Type Cover V7 Fingerprint Reader. */
+ };
+ 
+ 
 diff --git a/kernel/power/hibernate.c b/kernel/power/hibernate.c
-index c13f68ab7..e8e6c1495 100644
+index e365e440c..7ba96d7ca 100644
 --- a/kernel/power/hibernate.c
 +++ b/kernel/power/hibernate.c
 @@ -38,6 +38,7 @@
@@ -8187,16 +9543,16 @@ index c13f68ab7..e8e6c1495 100644
  static int nocompress;
  static int noresume;
  static int nohibernate;
-@@ -109,7 +110,7 @@ bool hibernation_in_progress(void)
+@@ -114,7 +115,7 @@ __weak bool arch_hibernation_available(void)
  bool hibernation_available(void)
  {
  	return nohibernate == 0 &&
 -		!security_locked_down(LOCKDOWN_HIBERNATION) &&
 +		(lockdown_hibernate || !security_locked_down(LOCKDOWN_HIBERNATION)) &&
- 		!secretmem_active() && !cxl_mem_active();
+ 		!secretmem_active() && !cxl_mem_active() &&
+ 		arch_hibernation_available();
  }
- 
-@@ -1467,6 +1468,12 @@ static int __init nohibernate_setup(char
+@@ -1473,6 +1474,12 @@ static int __init nohibernate_setup(char *str)
  	return 1;
  }
  
@@ -8209,19 +9565,20 @@ index c13f68ab7..e8e6c1495 100644
  static const char * const comp_alg_enabled[] = {
  #if IS_ENABLED(CONFIG_CRYPTO_LZO)
  	COMPRESSION_ALGO_LZO,
-@@ -1524,3 +1531,4 @@ __setup("hibernate=", hibernate_setup);
+@@ -1530,3 +1537,4 @@ __setup("hibernate=", hibernate_setup);
  __setup("resumewait", resumewait_setup);
  __setup("resumedelay=", resumedelay_setup);
  __setup("nohibernate", nohibernate_setup);
 +__setup("lockdown_hibernate", lockdown_hibernate_setup);
 diff --git a/sound/soc/codecs/rt5645.c b/sound/soc/codecs/rt5645.c
-index 7313ea71c..862b8cefc 100644
+index e14b66d31..2bc2bb37e 100644
 --- a/sound/soc/codecs/rt5645.c
 +++ b/sound/soc/codecs/rt5645.c
-@@ -3800,6 +3800,15 @@ static const struct dmi_system_id dmi_pl
+@@ -3813,6 +3813,15 @@ static const struct dmi_system_id dmi_platform_data[] = {
+ 		},
  		.driver_data = (void *)&intel_braswell_platform_data,
  	},
- 	{
++	{
 +		.ident = "Microsoft Surface 3",
 +		.matches = {
 +			DMI_MATCH(DMI_BIOS_VENDOR, "American Megatrends Inc."),
@@ -8230,15 +9587,14 @@ index 7313ea71c..862b8cefc 100644
 +		},
 +		.driver_data = (void *)&intel_braswell_platform_data,
 +	},
-+	{
+ 	{
  		/*
  		 * Match for the GPDwin which unfortunately uses somewhat
- 		 * generic dmi strings, which is why we test for 4 strings.
 diff --git a/sound/soc/intel/common/soc-acpi-intel-cht-match.c b/sound/soc/intel/common/soc-acpi-intel-cht-match.c
-index e4c3492a0..0b930c91b 100644
+index 442ef30ff..425fe1899 100644
 --- a/sound/soc/intel/common/soc-acpi-intel-cht-match.c
 +++ b/sound/soc/intel/common/soc-acpi-intel-cht-match.c
-@@ -27,6 +27,14 @@ static const struct dmi_system_id cht_ta
+@@ -27,6 +27,14 @@ static const struct dmi_system_id cht_table[] = {
  			DMI_MATCH(DMI_PRODUCT_NAME, "Surface 3"),
  		},
  	},
