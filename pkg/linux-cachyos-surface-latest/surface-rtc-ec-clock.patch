@@ -11,10 +11,10 @@ Register the node for Laptop 3/4 and offset reads and writes by the TimeZone.
 Measurements, reasoning and how to regenerate this patch are in STATUS.
 
 diff --git a/drivers/platform/surface/surface_aggregator_registry.c b/drivers/platform/surface/surface_aggregator_registry.c
-index 8b33447..22e35a6 100644
+index 0e9803301..7d7b4839d 100644
 --- a/drivers/platform/surface/surface_aggregator_registry.c
 +++ b/drivers/platform/surface/surface_aggregator_registry.c
-@@ -51,6 +51,12 @@ static const struct software_node ssam_node_hub_base = {
+@@ -52,6 +52,12 @@ static const struct software_node ssam_node_hub_base = {
  	.parent = &ssam_node_root,
  };
  
@@ -27,7 +27,7 @@ index 8b33447..22e35a6 100644
  /* Property of the battery and AC adapter devices of an EC with DPTF support. */
  static const struct property_entry ssam_node_has_dptf[] = {
  	PROPERTY_ENTRY_BOOL("has_dptf"),
-@@ -299,6 +305,7 @@ static const struct software_node *ssam_node_group_sb3[] = {
+@@ -323,6 +329,7 @@ static const struct software_node *ssam_node_group_sb3_15in[] = {
  /* Devices for Surface Laptop 3 (13", Intel), without DPTF. */
  static const struct software_node *ssam_node_group_sl3[] = {
  	&ssam_node_root,
@@ -35,16 +35,24 @@ index 8b33447..22e35a6 100644
  	&ssam_node_bat_ac,
  	&ssam_node_bat_main,
  	&ssam_node_tmp_perf_profile,
-@@ -311,6 +318,7 @@ static const struct software_node *ssam_node_group_sl3[] = {
- /* Devices for Surface Laptop 3 (15", AMD) and 4 (13", Intel; 15", AMD), with DPTF. */
+@@ -335,6 +342,7 @@ static const struct software_node *ssam_node_group_sl3[] = {
+ /* Devices for Surface Laptop 3 (15", AMD) and 4 (15", AMD), with DPTF. */
  static const struct software_node *ssam_node_group_sl3_dptf[] = {
  	&ssam_node_root,
 +	&ssam_node_rtc,
  	&ssam_node_bat_ac_dptf,
  	&ssam_node_bat_main_dptf,
  	&ssam_node_tmp_perf_profile,
+@@ -347,6 +355,7 @@ static const struct software_node *ssam_node_group_sl3_dptf[] = {
+ /* Devices for Surface Laptop 4 (13", 15", Intel). */
+ static const struct software_node *ssam_node_group_sl4[] = {
+ 	&ssam_node_root,
++	&ssam_node_rtc,
+ 	&ssam_node_bat_ac_dptf,
+ 	&ssam_node_bat_main_dptf,
+ 	&ssam_node_tmp_perf_profile,
 diff --git a/drivers/rtc/rtc-surface.c b/drivers/rtc/rtc-surface.c
-index f6c17c4..3462d52 100644
+index f6c17c4e9..3462d526e 100644
 --- a/drivers/rtc/rtc-surface.c
 +++ b/drivers/rtc/rtc-surface.c
 @@ -6,10 +6,12 @@
