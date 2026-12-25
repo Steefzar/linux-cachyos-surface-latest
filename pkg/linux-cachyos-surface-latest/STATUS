@@ -3,8 +3,8 @@
 #         validated_against=<cachyos kernel version this patch set was confirmed to build+boot on>
 #         date=<when this snapshot was last confirmed>
 rebased_from=linux-surface PR #2481 @ 76af8685caf3 (7.4, not merged; from arch-7.3.10-1)
-validated_against=cachyos-7.3.10-1
-date=2026-12-20
+validated_against=cachyos-7.4.0-2
+date=2026-12-25
 
 # 2026-09-04 -- context-only refresh for the 7.2 series. No semantic change.
 #
