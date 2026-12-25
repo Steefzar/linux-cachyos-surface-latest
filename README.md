@@ -32,7 +32,7 @@ release**, even ahead of upstream support:
 > the sibling package:
 > [`linux-cachyos-surface`](https://github.com/Steefzar/linux-cachyos-surface).
 
-**What it's for:** running the latest CachyOS kernel (EEVDF/BORE scheduler,
+**What it's for:** running the latest CachyOS kernel (EEVDF scheduler,
 LTO, BBR3, CachyOS's other tuning) with Surface hardware support, without
 waiting for upstream linux-surface to catch up to each new CachyOS release.
 
@@ -84,7 +84,7 @@ linux-surface hasn't caught up to the newest CachyOS release yet.
   there. This repo's git history is seeded from theirs.
 - [CachyOS/linux](https://github.com/CachyOS/linux) and
   [CachyOS/linux-cachyos](https://github.com/CachyOS/linux-cachyos) — the
-  CachyOS kernel base (EEVDF/BORE scheduler, BBR3, LTO and other CachyOS
+  CachyOS kernel base (EEVDF scheduler, BBR3, LTO and other CachyOS
   tuning) this build starts from, and the packaging conventions this
   PKGBUILD is adapted from.
 
